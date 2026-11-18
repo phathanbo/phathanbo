@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกี่ยวกับศูนย์และประวัติประธานโบ้ - ศูนย์การเรียนรู้ประธานโบ้</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 800: '#0f172a', 900: '#0a0e17' },
+                        emerald: { 600: '#059669', 700: '#047857' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    },
+                    fontFamily: { prompt: ['Prompt', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/shared.js"></script>
+    <style> body { font-family: 'Prompt', sans-serif; } </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="index.html" class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-800 flex items-center justify-center text-gold-400 font-bold shadow-md">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-gold-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold bg-gradient-to-r from-emerald-700 via-teal-600 to-gold-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-gold-400">
+                            ศูนย์การเรียนรู้ประธานโบ้
+                        </span>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">PHATHANBO Learning Center</p>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                    <a href="index.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">หน้าแรก</a>
+                    <a href="articles.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">คลังบทความ</a>
+                    <a href="videos.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">วิดีโอเรียนรู้</a>
+                    <a href="downloads.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">ดาวน์โหลดเอกสาร</a>
+                    <a href="quotes-quiz.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">ข้อคิด & ควิซ</a>
+                    <a href="about.html" class="text-emerald-600 dark:text-emerald-400 font-semibold transition-colors">เกี่ยวกับศูนย์</a>
+                </nav>
+
+                <div class="flex items-center space-x-3">
+                    <button id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <i id="sunIcon" data-lucide="sun" class="w-5 h-5 hidden"></i>
+                        <i id="moonIcon" data-lucide="moon" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="เมนู">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <a href="index.html" class="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm">
+                        ← กลับหน้าแรก
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-4 space-y-2">
+            <a href="index.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">หน้าแรก</a>
+            <a href="articles.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">คลังบทความ</a>
+            <a href="videos.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">วิดีโอเรียนรู้</a>
+            <a href="downloads.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">ดาวน์โหลดเอกสาร</a>
+            <a href="quotes-quiz.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">ข้อคิด & ควิซ</a>
+            <a href="about.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">เกี่ยวกับศูนย์</a>
+        </div>
+    </header>
+
+    <!-- Page Banner -->
+    <section class="bg-gradient-to-b from-emerald-950 via-slate-900 to-slate-900 text-white py-16 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <span class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-medium mb-4">
+                    <i data-lucide="info" class="w-3.5 h-3.5 text-gold-400"></i>
+                    <span>ประวัติและความเป็นมา</span>
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-bold tracking-tight">เกี่ยวกับศูนย์การเรียนรู้ & ประธานโบ้</h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-4 leading-relaxed font-light">
+                    เส้นทางการอุทิศตนเพื่อการศึกษา การพัฒนาศักยภาพชุมชน และคลังปัญญาเปิดสาธารณะเพื่อสร้างสังคมแห่งการเรียนรู้ที่ยั่งยืน
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="flex-grow py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-20">
+
+        <!-- Section 1: ประวัติและข้อมูลส่วนตัว (Profile / Bio) -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-8 sm:p-12 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- รูปภาพโปรไฟล์ -->
+                <div class="lg:col-span-4 flex flex-col items-center">
+                    <div class="relative group">
+                        <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-3xl overflow-hidden border-4 border-emerald-500/30 shadow-2xl bg-slate-800">
+                            <!-- เปลี่ยนใส่รูปจริงได้ที่ src ด้านล่าง -->
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" 
+                                 alt="ประธานโบ้" class="w-full h-full object-cover">
+                        </div>
+                        <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-gold-500 text-slate-950 font-bold rounded-xl text-xs shadow-lg whitespace-nowrap">
+                            ประธานและผู้ก่อตั้ง
+                        </span>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">ประธานโบ้ (PHATHANBO)</h3>
+                        <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">นักพัฒนาสังคม • วิทยากรด้านการบริหารจัดการ</p>
+                    </div>
+                </div>
+
+                <!-- ข้อมูลประวัติและวิสัยทัศน์ -->
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="inline-flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                        <span>Founder Profile & Vision</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                        "ความรู้ที่แท้จริง คือความรู้ที่ถูกส่งต่อไปสร้างคุณค่าให้ผู้อื่น"
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-light">
+                        ประธานโบ้ เป็นผู้ริเริ่มและก่อตั้งศูนย์การเรียนรู้ฯ ขึ้นจากความมุ่งมั่นที่อยากเห็นคนในชุมชนและสังคมไทยเข้าถึงองค์ความรู้คุณภาพได้โดยไม่มีค่าใช้จ่าย ด้วยประสบการณ์การบริหารงานและการทำงานร่วมกับชุมชนมายาวนาน จึงได้รวบรวมหลักคิด นวัตกรรมทางความคิด และเครื่องมือการพัฒนาตนเองมาถ่ายทอดสู่สาธารณะ
+                    </p>
+
+                    <!-- ไฮไลท์ข้อมูลสำคัญ 3 ช่อง -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                            <span class="text-xs text-slate-400 block">ประสบการณ์การทำงาน</span>
+                            <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-1 block">15+ ปี</span>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">การบริหารและพัฒนาบุคลากร</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                            <span class="text-xs text-slate-400 block">องค์ความรู้และสื่อวิชาการ</span>
+                            <span class="text-lg font-bold text-gold-500 mt-1 block">100% ฟรี</span>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เพื่อประโยชน์สาธารณะ</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                            <span class="text-xs text-slate-400 block">พื้นที่ดำเนินงาน</span>
+                            <span class="text-lg font-bold text-slate-800 dark:text-white mt-1 block">นครสวรรค์</span>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">& เครือข่ายออนไลน์ทั่วประเทศ</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section 2: ประวัติการทำงานและเส้นทางสำคัญ (Career & Milestones Timeline) -->
+        <section class="space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Career & Milestones</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">ประวัติและผลงานการทำงาน</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">เส้นทางการขับเคลื่อนงานด้านวิชาการ การพัฒนาชุมชน และนวัตกรรมการเรียนรู้</p>
+            </div>
+
+            <!-- Timeline Box -->
+            <div class="relative border-l-2 border-emerald-500/30 dark:border-emerald-500/20 ml-4 sm:ml-32 space-y-10 pl-6 sm:pl-10">
+
+                <!-- Timeline Item 1 -->
+                <div class="relative group">
+                    <!-- จุดสัญลักษณ์ -->
+                    <div class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-5 h-5 rounded-full bg-emerald-600 border-4 border-white dark:border-slate-900 group-hover:scale-125 transition"></div>
+                    <div class="sm:-ml-32 sm:w-24 sm:text-right sm:absolute sm:-left-8 text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-1 sm:mb-0">
+                        2567 - ปัจจุบัน
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-500/40 transition">
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-medium">ปัจจุบัน</span>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-2">ก่อตั้งและบริหารศูนย์การเรียนรู้ประธานโบ้</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">อ.พยุหะคีรี จ.นครสวรรค์</p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+                            ริเริ่มโครงการพัฒนาศูนย์การเรียนรู้แบบเปิด (Open Learning Hub) ทั้งในรูปแบบอาคารสถานที่จริงและแพลตฟอร์มคลังปัญญาออนไลน์ เพื่อเผยแพร่บทความ วิดีโอ และคู่มือแนวทางบริหารจัดการฟรี
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 2 -->
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-5 h-5 rounded-full bg-teal-600 border-4 border-white dark:border-slate-900 group-hover:scale-125 transition"></div>
+                    <div class="sm:-ml-32 sm:w-24 sm:text-right sm:absolute sm:-left-8 text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 sm:mb-0">
+                        2563 - 2566
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-500/40 transition">
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">ที่ปรึกษาและวิทยากร</span>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-2">วิทยากรพิเศษและที่ปรึกษาการพัฒนาองค์กรชุมชน</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">เครือข่ายวิสาหกิจชุมชนและองค์กรปกครองส่วนท้องถิ่น</p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+                            บรรยายและอบรมเชิงปฏิบัติการเรื่อง "การบริหารความเปลี่ยนแปลงและทักษะดิจิทัลสำหรับผู้ประกอบการท้องถิ่น" ช่วยยกระดับศักยภาพวิสาหกิจชุมชนกว่า 50 แห่ง
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 3 -->
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-5 h-5 rounded-full bg-gold-500 border-4 border-white dark:border-slate-900 group-hover:scale-125 transition"></div>
+                    <div class="sm:-ml-32 sm:w-24 sm:text-right sm:absolute sm:-left-8 text-xs font-bold text-slate-500 dark:text-slate-400 mb-1 sm:mb-0">
+                        2558 - 2562
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-500/40 transition">
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">งานบริหาร</span>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-2">ผู้นำขับเคลื่อนโครงการพัฒนาเศรษฐกิจฐานราก</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">โครงการพัฒนาท้องถิ่นแบบบูรณาการ</p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+                            วางแผนและดำเนินโครงการลดความเหลื่อมล้ำทางเศรษฐกิจ ส่งเสริมการนำหลักเศรษฐกิจพอเพียงมาประยุกต์ใช้ในการประกอบอาชีพของประชาชน
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section 3: พันธกิจและเป้าหมายของศูนย์การเรียนรู้ (Missions & Goals) -->
+        <section class="bg-gradient-to-br from-slate-900 to-emerald-950 rounded-3xl p-8 sm:p-12 text-white border border-emerald-500/30 shadow-xl">
+            <div class="text-center max-w-2xl mx-auto space-y-2 mb-10">
+                <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Mission & Core Values</span>
+                <h2 class="text-2xl sm:text-3xl font-bold">พันธกิจและค่านิยมหลัก</h2>
+                <p class="text-xs sm:text-sm text-slate-300">สิ่งที่เรายึดมั่นและขับเคลื่อนในทุก ๆ ชิ้นงานของศูนย์การเรียนรู้</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">ความรู้คุณภาพเพื่อทุกคน</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-light">
+                        มุ่งมั่นผลิตและกลั่นกรองเนื้อหาที่เป็นประโยชน์ ทันสมัย และสามารถนำไปปรับใช้ได้จริงในชีวิตประจำวันและการทำงาน
+                    </p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                        <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">สร้างสรรค์เพื่อชุมชน</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-light">
+                        ให้ความสำคัญกับการมีส่วนร่วมของประชาชน ยึดปัญหาและความต้องการของชุมชนเป็นหัวใจในการค้นคว้าวิจัย
+                    </p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur space-y-3">
+                    <div class="w-12 h-12 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">นวัตกรรมและเทคโนโลยี</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-light">
+                        นำเทคโนโลยีสมัยใหม่ เช่น ระบบออนไลน์ AI และสื่อมัลติมีเดียมาเป็นเครื่องมือช่วยย่อโลกแห่งการเรียนรู้
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: ที่ตั้งและการติดต่อ (Contact & Location) -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-8 sm:p-12 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Contact & Location</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">ศูนย์การเรียนรู้ประธานโบ้</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                        ยินดีต้อนรับนักเรียน นักศึกษา คณะศึกษาดูงาน และผู้สนใจทุกท่าน สามารถติดต่อสอบถามข้อมูลการเข้าศึกษาดูงานหรือขอรับสื่อการเรียนรู้ได้ตามช่องทางด้านล่าง
+                    </p>
+
+                    <div class="space-y-3 pt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                        <div class="flex items-start space-x-3">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5"></i>
+                            <span>เลขที่ 113/82 ม.2 ต.พยุหะ อ.พยุหะคีรี จ.นครสวรรค์ 60130</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="phone" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0"></i>
+                            <span>094-392-6453</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="mail" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0"></i>
+                            <span>phathanbo@gmail.com</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-4">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
+                        <i data-lucide="calendar" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">เวลาทำการและการให้บริการ</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        เปิดให้บริการวันจันทร์ - วันเสาร์ เวลา 08:30 - 16:30 น.<br>
+                        (สำหรับคณะศึกษาดูงานกรุณาติดต่อล่วงหน้า 3 วันทำการ)
+                    </p>
+                    <a href="index.html" class="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition shadow-md">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>กลับสู่หน้าแรก</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-10 border-t border-slate-800 text-center text-xs">
+        <p>© 2026 ศูนย์การเรียนรู้ประธานโบ้ (PHATHANBO Learning Center) • เพื่อการเรียนรู้และพัฒนาสังคม</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
