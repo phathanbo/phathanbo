@@ -35,7 +35,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sync with Firebase Firestore (Realtime)
     initFirestoreSync();
+    initQuizFirestoreSync();
 });
+
+// Sync and listen to quizzes in Firestore
+function initQuizFirestoreSync() {
+    if (!db) return;
+
+    // Check localStorage cache first
+    try {
+        const cached = localStorage.getItem('phathanbo_quizzes');
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                quizQuestions = parsed;
+                if (currentQuizIndex === 0 && quizScore === 0) {
+                    loadQuizQuestion();
+                }
+            }
+        }
+    } catch (e) {
+        console.warn('LocalStorage quiz load notice:', e);
+    }
+
+    db.collection("quizzes").orderBy("createdAt", "asc").onSnapshot((snapshot) => {
+        if (!snapshot.empty) {
+            const cloudQuizzes = [];
+            snapshot.forEach(doc => {
+                cloudQuizzes.push({ id: doc.id, ...doc.data() });
+            });
+            quizQuestions = cloudQuizzes;
+            try {
+                localStorage.setItem('phathanbo_quizzes', JSON.stringify(cloudQuizzes));
+            } catch (e) {}
+            if (currentQuizIndex === 0 && quizScore === 0) {
+                loadQuizQuestion();
+            }
+        }
+    }, (error) => {
+        console.warn("Firestore quiz sync notice (using local data):", error);
+    });
+}
 
 // Sync and listen to articles in Firestore
 function initFirestoreSync() {

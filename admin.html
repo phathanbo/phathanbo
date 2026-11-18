@@ -87,74 +87,135 @@
         <!-- Dashboard View (Shown when logged in) -->
         <div id="dashboardView" class="hidden space-y-6">
 
-            <!-- Stats Bar -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center space-x-4">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                        <i data-lucide="newspaper" class="w-6 h-6"></i>
+            <!-- Admin Section Tabs -->
+            <div class="flex items-center space-x-2 border-b border-slate-800 pb-3">
+                <button id="tabArticlesBtn" onclick="switchAdminTab('articles')" class="px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-emerald-600 text-white shadow-sm flex items-center space-x-2 transition">
+                    <i data-lucide="newspaper" class="w-4 h-4"></i>
+                    <span>จัดการบทความ</span>
+                </button>
+                <button id="tabQuizBtn" onclick="switchAdminTab('quiz')" class="px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2 transition border border-slate-800">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-gold-400"></i>
+                    <span>จัดการแบบทดสอบ (Quiz)</span>
+                    <span id="quizBadgeCount" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: ARTICLES MANAGEMENT -->
+            <div id="tabArticlesContent" class="space-y-6">
+                <!-- Stats Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="newspaper" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-2xl font-bold text-white" id="statArticleCount">0</span>
+                            <p class="text-xs text-slate-400">บทความทั้งหมดบนคลาวด์</p>
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-2xl font-bold text-white" id="statArticleCount">0</span>
-                        <p class="text-xs text-slate-400">บทความทั้งหมดบนคลาวด์</p>
+
+                    <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                            <i data-lucide="eye" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-2xl font-bold text-white" id="statTotalViews">0</span>
+                            <p class="text-xs text-slate-400">ยอดเข้าชมบทความรวม</p>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-bold text-white">ต้องการเพิ่มบทความใหม่?</p>
+                            <p class="text-xs text-slate-400">เขียนและเผยแพร่ทันที</p>
+                        </div>
+                        <button onclick="openEditorModal()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl text-xs flex items-center space-x-1.5 transition shadow-lg shadow-emerald-900/30">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>เขียนบทความใหม่</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center space-x-4">
-                    <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
-                        <i data-lucide="eye" class="w-6 h-6"></i>
+                <!-- Articles Table -->
+                <div class="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+                    <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="layers" class="w-5 h-5 text-emerald-500"></i>
+                            รายการบทความในระบบ
+                        </h2>
+                        <div class="relative w-full sm:w-64">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                            <input id="tableSearch" type="text" placeholder="ค้นหาบทความ..." oninput="renderTable()"
+                                class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-2xl font-bold text-white" id="statTotalViews">0</span>
-                        <p class="text-xs text-slate-400">ยอดเข้าชมบทความรวม</p>
-                    </div>
-                </div>
 
-                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-bold text-white">ต้องการเพิ่มบทความใหม่?</p>
-                        <p class="text-xs text-slate-400">เขียนและเผยแพร่ทันที</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-slate-900 text-slate-400 font-medium uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="p-4">รูปภาพ</th>
+                                    <th class="p-4">หัวข้อบทความ</th>
+                                    <th class="p-4">หมวดหมู่</th>
+                                    <th class="p-4">วันที่</th>
+                                    <th class="p-4 text-center">ยอดชม</th>
+                                    <th class="p-4 text-right">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="articlesTableBody" class="divide-y divide-slate-800/60">
+                                <!-- Rows -->
+                            </tbody>
+                        </table>
                     </div>
-                    <button onclick="openEditorModal()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl text-xs flex items-center space-x-1.5 transition shadow-lg shadow-emerald-900/30">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>เขียนบทความใหม่</span>
-                    </button>
+
+                    <div id="tableEmpty" class="hidden p-12 text-center text-slate-500 text-sm">
+                        ไม่พบบทความในระบบ
+                    </div>
                 </div>
             </div>
 
-            <!-- Articles Table -->
-            <div class="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
-                <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                        <i data-lucide="layers" class="w-5 h-5 text-emerald-500"></i>
-                        รายการบทความในระบบ
-                    </h2>
-                    <div class="relative w-full sm:w-64">
-                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
-                        <input id="tableSearch" type="text" placeholder="ค้นหาบทความ..." oninput="renderTable()"
-                            class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+            <!-- TAB 2: QUIZ MANAGEMENT -->
+            <div id="tabQuizContent" class="hidden space-y-6">
+                <!-- Quiz Summary & Action Header -->
+                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                            <i data-lucide="help-circle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-2xl font-bold text-white" id="statQuizCount">0</span>
+                            <p class="text-xs text-slate-400">คำถามทั้งหมดในคลังแบบทดสอบ</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <a href="quotes-quiz.html" target="_blank" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 rounded-xl text-xs font-medium flex items-center space-x-1.5 transition">
+                            <i data-lucide="play-circle" class="w-4 h-4 text-emerald-400"></i>
+                            <span>ทดลองทำควิซ</span>
+                        </a>
+                        <button onclick="openQuizEditorModal()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl text-xs flex items-center space-x-1.5 transition shadow-lg shadow-emerald-900/30">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>เพิ่มคำถามใหม่</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs text-slate-300">
-                        <thead class="bg-slate-900 text-slate-400 font-medium uppercase tracking-wider border-b border-slate-800">
-                            <tr>
-                                <th class="p-4">รูปภาพ</th>
-                                <th class="p-4">หัวข้อบทความ</th>
-                                <th class="p-4">หมวดหมู่</th>
-                                <th class="p-4">วันที่</th>
-                                <th class="p-4 text-center">ยอดชม</th>
-                                <th class="p-4 text-right">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody id="articlesTableBody" class="divide-y divide-slate-800/60">
-                            <!-- Rows -->
-                        </tbody>
-                    </table>
-                </div>
+                <!-- Quiz Questions List Card -->
+                <div class="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+                    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="list-checks" class="w-5 h-5 text-gold-500"></i>
+                            รายการคำถามแบบทดสอบ (Quiz Questions)
+                        </h2>
+                        <span class="text-xs text-slate-400">แสดงผลทั้งในหน้าแรกและหน้าควิซเต็ม</span>
+                    </div>
 
-                <div id="tableEmpty" class="hidden p-12 text-center text-slate-500 text-sm">
-                    ไม่พบบทความในระบบ
+                    <div id="quizListContainer" class="p-6 space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div id="quizEmptyState" class="hidden p-12 text-center text-slate-500 text-sm">
+                        ยังไม่มีคำถามในระบบ กรุณากดปุ่ม "เพิ่มคำถามใหม่"
+                    </div>
                 </div>
             </div>
 
@@ -233,6 +294,76 @@
         </div>
     </div>
 
+    <!-- Quiz Question Editor Modal -->
+    <div id="quizEditorModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto border border-slate-800 shadow-2xl p-6 sm:p-8 text-white">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="help-circle" class="w-5 h-5 text-gold-400"></i>
+                    <h3 id="quizModalTitle" class="text-lg font-bold">เพิ่มคำถามแบบทดสอบใหม่</h3>
+                </div>
+                <button onclick="closeQuizEditorModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveQuiz(event)" class="mt-5 space-y-4">
+                <input type="hidden" id="editingQuizId" value="">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">คำถาม (Question) *</label>
+                    <textarea id="quizQuestionInput" rows="3" required placeholder="พิมพ์ข้อความคำถามที่ต้องการถาม..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
+                </div>
+
+                <div class="space-y-3">
+                    <label class="block text-xs font-semibold text-slate-300">ตัวเลือกคำตอบ 4 ตัวเลือก *</label>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 text-xs font-bold text-slate-400 text-center">ก)</span>
+                        <input type="text" id="quizOpt0" required placeholder="ตัวเลือกที่ 1 (ก)" 
+                            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 text-xs font-bold text-slate-400 text-center">ข)</span>
+                        <input type="text" id="quizOpt1" required placeholder="ตัวเลือกที่ 2 (ข)" 
+                            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 text-xs font-bold text-slate-400 text-center">ค)</span>
+                        <input type="text" id="quizOpt2" required placeholder="ตัวเลือกที่ 3 (ค)" 
+                            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 text-xs font-bold text-slate-400 text-center">ง)</span>
+                        <input type="text" id="quizOpt3" required placeholder="ตัวเลือกที่ 4 (ง)" 
+                            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <label class="block text-xs font-semibold text-gold-400 mb-1">เฉลยข้อที่ถูกต้อง (Correct Option) *</label>
+                    <select id="quizCorrectInput" class="w-full px-3.5 py-2.5 rounded-xl border border-gold-500/50 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-gold-500 font-medium">
+                        <option value="0">ตัวเลือก ก) เป็นคำตอบที่ถูกต้อง</option>
+                        <option value="1">ตัวเลือก ข) เป็นคำตอบที่ถูกต้อง</option>
+                        <option value="2">ตัวเลือก ค) เป็นคำตอบที่ถูกต้อง</option>
+                        <option value="3">ตัวเลือก ง) เป็นคำตอบที่ถูกต้อง</option>
+                    </select>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closeQuizEditorModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm hover:bg-slate-700 transition">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-slate-950 font-bold text-sm transition flex items-center space-x-1.5 shadow-lg shadow-gold-500/20">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>บันทึกคำถาม</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300">
         <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center space-x-3 text-sm">
@@ -260,6 +391,51 @@
         // SHA-256 hash ของรหัสผ่านผู้ดูแลระบบ
         const ADMIN_HASH = 'ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270';
         let articlesList = [];
+        let quizzesList = [];
+
+        // Fallback default quizzes
+        const defaultQuizzes = [
+            {
+                question: "1. คติพจน์ประจำใจสำคัญของ 'ประธานโบ้' ในการบริหารงานและพัฒนาตนเองคือข้อใด?",
+                options: [
+                    "ก) ทำงานหนักเพื่อผลประโยชน์ส่วนตนสูงสุด",
+                    "ข) ผู้นำที่แท้จริง ไม่ได้สร้างแค่ผู้ตาม แต่สร้างผู้นำรุ่นต่อไป",
+                    "ค) การศึกษาจบลงเมื่อสำเร็จการศึกษาระดับปริญญา",
+                    "ง) ความสำเร็จวัดจากจำนวนทรัพย์สินเงินทองเท่านั้น"
+                ],
+                correct: 1
+            },
+            {
+                question: "2. การพัฒนาการศึกษาและยกระดับศักยภาพมนุษย์ควรเริ่มต้นจากสิ่งใดเป็นสำคัญที่สุด?",
+                options: [
+                    "ก) การจัดซื้ออุปกรณ์เทคโนโลยีราคาแพง",
+                    "ข) การบังคับให้ท่องจำตำราเรียนให้ได้มากที่สุด",
+                    "ค) การปลูกฝังกรอบความคิดแบบเติบโต (Growth Mindset) และวินัยตนเอง",
+                    "ง) การลงโทษผู้ที่ทำข้อสอบไม่ผ่านเกณฑ์มาตรฐาน"
+                ],
+                correct: 2
+            },
+            {
+                question: "3. คุณลักษณะของผู้นำยุคใหม่ (Modern Leader) ตามแนวคิดของศูนย์การเรียนรู้คือข้อใด?",
+                options: [
+                    "ก) ออกคำสั่งอย่างเดียวโดยไม่รับฟังความคิดเห็นของทีม",
+                    "ข) หลีกเลี่ยงการใช้เทคโนโลยีและนวัตกรรมใหม่ๆ",
+                    "ค) ทำงานคนเดียวทุกอย่างเพื่อความรวดเร็วและป้องกันข้อผิดพลาด",
+                    "ง) ความเข้าอกเข้าใจ (Empathy) และการสร้างผู้นำรุ่นต่อไปขึ้นมาทดแทน"
+                ],
+                correct: 3
+            },
+            {
+                question: "4. ปรัชญาการดำเนินงานของ 'ศูนย์การเรียนรู้ประธานโบ้' คืออะไร?",
+                options: [
+                    "ก) แบ่งปันความรู้ สร้างพลังปัญญา เพื่อขับเคลื่อนสังคมสู่ความยั่งยืน",
+                    "ข) มุ่งเน้นการจำหน่ายคอร์สเรียนราคาแพงเพื่อกำไรสูงสุด",
+                    "ค) จัดตั้งขึ้นเพื่อแข่งขันกับมหาวิทยาลัยและสถาบันกวดวิชา",
+                    "ง) การสงวนลิขสิทธิ์ข้อมูลห้ามผู้ใดนำไปเผยแพร่หรือศึกษา"
+                ],
+                correct: 0
+            }
+        ];
 
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
@@ -267,6 +443,27 @@
                 showDashboard();
             }
         });
+
+        // Tab Switching
+        function switchAdminTab(tab) {
+            const articlesTabBtn = document.getElementById('tabArticlesBtn');
+            const quizTabBtn = document.getElementById('tabQuizBtn');
+            const articlesContent = document.getElementById('tabArticlesContent');
+            const quizContent = document.getElementById('tabQuizContent');
+
+            if (tab === 'articles') {
+                articlesTabBtn.className = "flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-emerald-600 text-white shadow-lg shadow-emerald-900/40";
+                quizTabBtn.className = "flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800";
+                articlesContent.classList.remove('hidden');
+                quizContent.classList.add('hidden');
+            } else if (tab === 'quiz') {
+                quizTabBtn.className = "flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-gold-500 text-slate-950 font-bold shadow-lg shadow-gold-500/20";
+                articlesTabBtn.className = "flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800";
+                articlesContent.classList.add('hidden');
+                quizContent.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
 
         async function handleLogin(e) {
             e.preventDefault();
@@ -294,6 +491,7 @@
             document.getElementById('dashboardView').classList.remove('hidden');
             document.getElementById('logoutBtn').classList.remove('hidden');
             loadArticlesRealtime();
+            loadQuizzesRealtime();
         }
 
         function loadArticlesRealtime() {
@@ -445,6 +643,224 @@
                 try {
                     await db.collection("articles").doc(String(id)).delete();
                     showToast('ลบบทความเรียบร้อยแล้ว');
+                } catch (err) {
+                    alert('ลบไม่สำเร็จ: ' + err.message);
+                }
+            }
+        }
+
+        // ================= QUIZ MANAGEMENT FUNCTIONS =================
+
+        function loadQuizzesRealtime() {
+            // Check local storage cache first
+            try {
+                const saved = localStorage.getItem('phathanbo_quizzes');
+                if (saved) {
+                    quizzesList = JSON.parse(saved);
+                    renderQuizTable();
+                }
+            } catch (e) {
+                console.warn('LocalStorage load error:', e);
+            }
+
+            db.collection("quizzes").orderBy("createdAt", "asc").onSnapshot(async snapshot => {
+                if (!snapshot.empty) {
+                    quizzesList = [];
+                    snapshot.forEach(doc => {
+                        quizzesList.push({ id: doc.id, ...doc.data() });
+                    });
+                    localStorage.setItem('phathanbo_quizzes', JSON.stringify(quizzesList));
+                    renderQuizTable();
+                } else if (quizzesList.length === 0) {
+                    // Seed initial default questions to Firestore
+                    quizzesList = [...defaultQuizzes];
+                    renderQuizTable();
+                    for (const q of defaultQuizzes) {
+                        try {
+                            await db.collection("quizzes").add({
+                                ...q,
+                                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                        } catch (e) {
+                            console.warn("Error seeding quiz to Firestore:", e);
+                        }
+                    }
+                }
+            }, err => {
+                console.warn("Firestore quiz access notice (using local data):", err);
+                if (quizzesList.length === 0) {
+                    quizzesList = [...defaultQuizzes];
+                    renderQuizTable();
+                }
+            });
+        }
+
+        function renderQuizTable() {
+            const container = document.getElementById('quizListContainer');
+            const empty = document.getElementById('quizEmptyState');
+            const statCount = document.getElementById('statQuizCount');
+
+            if (statCount) statCount.innerText = quizzesList.length;
+
+            if (quizzesList.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            const optPrefixes = ['ก', 'ข', 'ค', 'ง'];
+
+            container.innerHTML = quizzesList.map((q, idx) => {
+                const optionsHtml = (q.options || []).map((opt, oIdx) => {
+                    const isCorrect = oIdx === Number(q.correct);
+                    return `
+                        <div class="p-2.5 rounded-xl text-xs sm:text-sm flex items-center space-x-2.5 border ${
+                            isCorrect 
+                                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200' 
+                                : 'bg-slate-900/60 border-slate-800/80 text-slate-300'
+                        }">
+                            <span class="w-6 h-6 rounded-lg ${isCorrect ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'} flex items-center justify-center text-xs flex-shrink-0">
+                                ${optPrefixes[oIdx] || oIdx + 1}
+                            </span>
+                            <span class="flex-1">${opt}</span>
+                            ${isCorrect ? '<span class="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-500/30">คำตอบที่ถูกต้อง</span>' : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                const quizIdStr = q.id ? `'${q.id}'` : idx;
+
+                return `
+                    <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800/80 hover:border-slate-700 transition space-y-3.5">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start space-x-3">
+                                <span class="px-2.5 py-1 rounded-lg bg-gold-500/20 text-gold-400 text-xs font-bold border border-gold-500/30 flex-shrink-0 mt-0.5">
+                                    ข้อที่ ${idx + 1}
+                                </span>
+                                <h4 class="text-sm sm:text-base font-semibold text-white leading-relaxed">
+                                    ${q.question}
+                                </h4>
+                            </div>
+                            <div class="flex items-center space-x-2 flex-shrink-0">
+                                <button onclick="openQuizEditorModal(${quizIdStr})" title="แก้ไขคำถาม" class="p-2 rounded-lg bg-slate-800 hover:bg-gold-500 hover:text-slate-950 text-slate-300 transition">
+                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteQuiz(${quizIdStr})" title="ลบคำถาม" class="p-2 rounded-lg bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-300 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openQuizEditorModal(id) {
+            const modal = document.getElementById('quizEditorModal');
+            const titleElem = document.getElementById('quizModalTitle');
+
+            if (id !== undefined && id !== null) {
+                titleElem.innerText = 'แก้ไขคำถามแบบทดสอบ';
+                document.getElementById('editingQuizId').value = id;
+                const item = quizzesList.find(q => String(q.id) === String(id)) || quizzesList[id];
+                if (item) {
+                    document.getElementById('quizQuestionInput').value = item.question || '';
+                    document.getElementById('quizOpt0').value = (item.options && item.options[0]) || '';
+                    document.getElementById('quizOpt1').value = (item.options && item.options[1]) || '';
+                    document.getElementById('quizOpt2').value = (item.options && item.options[2]) || '';
+                    document.getElementById('quizOpt3').value = (item.options && item.options[3]) || '';
+                    document.getElementById('quizCorrectInput').value = String(item.correct ?? 0);
+                }
+            } else {
+                titleElem.innerText = 'เพิ่มคำถามแบบทดสอบใหม่';
+                document.getElementById('editingQuizId').value = '';
+                document.getElementById('quizQuestionInput').value = '';
+                document.getElementById('quizOpt0').value = '';
+                document.getElementById('quizOpt1').value = '';
+                document.getElementById('quizOpt2').value = '';
+                document.getElementById('quizOpt3').value = '';
+                document.getElementById('quizCorrectInput').value = '0';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeQuizEditorModal() {
+            document.getElementById('quizEditorModal').classList.add('hidden');
+        }
+
+        async function handleSaveQuiz(e) {
+            e.preventDefault();
+            const id = document.getElementById('editingQuizId').value;
+            const question = document.getElementById('quizQuestionInput').value.trim();
+            const opt0 = document.getElementById('quizOpt0').value.trim();
+            const opt1 = document.getElementById('quizOpt1').value.trim();
+            const opt2 = document.getElementById('quizOpt2').value.trim();
+            const opt3 = document.getElementById('quizOpt3').value.trim();
+            const correct = parseInt(document.getElementById('quizCorrectInput').value, 10);
+
+            const payload = {
+                question,
+                options: [opt0, opt1, opt2, opt3],
+                correct,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                showToast('กำลังบันทึกคำถาม...');
+                if (id && isNaN(Number(id))) {
+                    // It's a Firestore doc id string
+                    await db.collection("quizzes").doc(String(id)).update(payload);
+                    const idx = quizzesList.findIndex(q => String(q.id) === String(id));
+                    if (idx > -1) quizzesList[idx] = { ...quizzesList[idx], ...payload, id };
+                    showToast('อัปเดตคำถามสำเร็จ');
+                } else if (id !== '') {
+                    // Numeric index (local fallback mode)
+                    quizzesList[Number(id)] = { ...quizzesList[Number(id)], ...payload };
+                    showToast('อัปเดตคำถามสำเร็จ');
+                } else {
+                    // Create new
+                    payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    try {
+                        const newDoc = await db.collection("quizzes").add(payload);
+                        payload.id = newDoc.id;
+                    } catch (dbErr) {
+                        console.warn("Could not save to Firestore directly, cached locally:", dbErr);
+                        payload.id = 'local_' + Date.now();
+                    }
+                    quizzesList.push(payload);
+                    showToast('เพิ่มคำถามใหม่สำเร็จ');
+                }
+
+                localStorage.setItem('phathanbo_quizzes', JSON.stringify(quizzesList));
+                renderQuizTable();
+                closeQuizEditorModal();
+            } catch (err) {
+                console.error("Save quiz error:", err);
+                alert('เกิดข้อผิดพลาดในการบันทึกคำถาม: ' + err.message);
+            }
+        }
+
+        async function deleteQuiz(id) {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบคำถามข้อนี้?')) {
+                try {
+                    if (id && isNaN(Number(id)) && !String(id).startsWith('local_')) {
+                        await db.collection("quizzes").doc(String(id)).delete();
+                    }
+                    quizzesList = quizzesList.filter((q, idx) => {
+                        if (q.id) return String(q.id) !== String(id);
+                        return idx !== Number(id);
+                    });
+                    localStorage.setItem('phathanbo_quizzes', JSON.stringify(quizzesList));
+                    renderQuizTable();
+                    showToast('ลบคำถามเรียบร้อยแล้ว');
                 } catch (err) {
                     alert('ลบไม่สำเร็จ: ' + err.message);
                 }
