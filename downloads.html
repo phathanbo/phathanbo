@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คลังเอกสารและคู่มือดาวน์โหลด - ศูนย์การเรียนรู้ประธานโบ้</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 800: '#0f172a', 900: '#0a0e17' },
+                        emerald: { 600: '#059669', 700: '#047857' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    },
+                    fontFamily: { prompt: ['Prompt', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/shared.js"></script>
+    <style> body { font-family: 'Prompt', sans-serif; } </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="index.html" class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-800 flex items-center justify-center text-gold-400 font-bold shadow-md">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-gold-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold bg-gradient-to-r from-emerald-700 via-teal-600 to-gold-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-gold-400">
+                            ศูนย์การเรียนรู้ประธานโบ้
+                        </span>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">PHATHANBO Learning Center</p>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                    <a href="index.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">หน้าแรก</a>
+                    <a href="articles.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">คลังบทความ</a>
+                    <a href="videos.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">วิดีโอเรียนรู้</a>
+                    <a href="downloads.html" class="text-emerald-600 dark:text-emerald-400 font-semibold transition-colors">ดาวน์โหลดเอกสาร</a>
+                    <a href="quotes-quiz.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">ข้อคิด & ควิซ</a>
+                    <a href="index.html#about" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">เกี่ยวกับศูนย์</a>
+                </nav>
+
+                <div class="flex items-center space-x-3">
+                    <button id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <i id="sunIcon" data-lucide="sun" class="w-5 h-5 hidden"></i>
+                        <i id="moonIcon" data-lucide="moon" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="เมนู">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <a href="index.html" class="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm">
+                        ← กลับหน้าแรก
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-4 space-y-2">
+            <a href="index.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">หน้าแรก</a>
+            <a href="articles.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">คลังบทความ</a>
+            <a href="videos.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">วิดีโอเรียนรู้</a>
+            <a href="downloads.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">ดาวน์โหลดเอกสาร</a>
+            <a href="quotes-quiz.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">ข้อคิด & ควิซ</a>
+            <a href="index.html#about" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">เกี่ยวกับศูนย์</a>
+        </div>
+    </header>
+
+    <!-- Page Banner -->
+    <section class="bg-gradient-to-b from-emerald-950 via-slate-900 to-slate-900 text-white py-12 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div>
+                <span class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-medium mb-3">
+                    <i data-lucide="folder-down" class="w-3.5 h-3.5 text-gold-400"></i>
+                    <span>Free Resource Hub</span>
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-bold">คลังเอกสารและคู่มือดาวน์โหลดฟรี</h1>
+                <p class="text-slate-400 text-sm mt-2 max-w-xl">ดาวน์โหลด E-Book คู่มือการทำงาน แบบฟอร์มวิชาการ และงานวิจัยเพื่อการนำไปประยุกต์ใช้ในชุมชนและองค์กร</p>
+            </div>
+            <div class="px-5 py-3 rounded-2xl bg-white/5 border border-white/10 text-center">
+                <span class="block text-2xl font-bold text-gold-400" id="docCountText">--</span>
+                <span class="text-xs text-slate-300">เอกสารแจกฟรี</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content List -->
+    <main class="flex-grow py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div id="downloadsList" class="space-y-4">
+            <!-- Populated by JS -->
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center space-x-3 text-sm">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toastMsg">ดาวน์โหลดสำเร็จ</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-10 border-t border-slate-800 text-center text-xs">
+        <p>© 2026 ศูนย์การเรียนรู้ประธานโบ้ (PHATHANBO Learning Center) • เพื่อการเรียนรู้และพัฒนาสังคม</p>
+    </footer>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjeYsWA0djxLROjNQgITFMFBSbzTqW-zQ",
+            authDomain: "phathanbo-93540.firebaseapp.com",
+            projectId: "phathanbo-93540",
+            storageBucket: "phathanbo-93540.firebasestorage.app",
+            messagingSenderId: "877506658684",
+            appId: "1:877506658684:web:60641c0703385d38ee64f9",
+            measurementId: "G-H4NPZJCP4H"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        const defaultDocs = [
+            {
+                id: 'd1',
+                title: 'คู่มือการพัฒนาทักษะดิจิทัลสำหรับผู้ประกอบการชุมชน 2026',
+                category: 'คู่มือวิชาการ',
+                size: '4.5 MB',
+                downloads: 1240,
+                format: 'PDF',
+                fileUrl: '#'
+            },
+            {
+                id: 'd2',
+                title: 'รายงานการศึกษาแนวทางการสร้างความยั่งยืนในระดับท้องถิ่น',
+                category: 'รายงานวิจัย',
+                size: '8.2 MB',
+                downloads: 890,
+                format: 'PDF',
+                fileUrl: '#'
+            },
+            {
+                id: 'd3',
+                title: 'E-Book: 100 ข้อคิดการทำงานและการดำเนินชีวิต โดย ประธานโบ้',
+                category: 'หนังสืออิเล็กทรอนิกส์',
+                size: '12.1 MB',
+                downloads: 3450,
+                format: 'EPUB / PDF',
+                fileUrl: '#'
+            },
+            {
+                id: 'd4',
+                title: 'แบบฟอร์มการวิเคราะห์และวางแผนงบประมาณชุมชนประจำปี',
+                category: 'แบบฟอร์ม & เทมเพลต',
+                size: '1.8 MB',
+                downloads: 620,
+                format: 'XLSX / PDF',
+                fileUrl: '#'
+            },
+            {
+                id: 'd5',
+                title: 'แนวทางการจัดการขยะแบบ Zero-Waste สู่การสร้างรายได้หมุนเวียน',
+                category: 'คู่มือสิ่งแวดล้อม',
+                size: '5.4 MB',
+                downloads: 1110,
+                format: 'PDF',
+                fileUrl: '#'
+            }
+        ];
+
+        let docsList = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadDocsRealtime();
+        });
+
+        function loadDocsRealtime() {
+            db.collection("downloads").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+                if (!snapshot.empty) {
+                    docsList = [];
+                    snapshot.forEach(doc => docsList.push({ id: doc.id, ...doc.data() }));
+                } else {
+                    docsList = defaultDocs;
+                }
+                document.getElementById('docCountText').innerText = docsList.length;
+                renderDocs();
+            }, err => {
+                console.warn(err);
+                docsList = defaultDocs;
+                document.getElementById('docCountText').innerText = docsList.length;
+                renderDocs();
+            });
+        }
+
+        function renderDocs() {
+            const container = document.getElementById('downloadsList');
+            container.innerHTML = docsList.map(doc => `
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:border-emerald-500/50 hover:shadow-lg transition">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gold-500/10 text-gold-500 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="file-text" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">${doc.category || 'เอกสาร'} • ${doc.format || 'PDF'} (${doc.size || '2.0 MB'})</span>
+                            <h4 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5">${doc.title}</h4>
+                            <p class="text-xs text-slate-400 mt-1">ดาวน์โหลดแล้ว <span class="font-semibold text-slate-600 dark:text-slate-300" id="dl-cnt-${doc.id}">${doc.downloads || 0}</span> ครั้ง</p>
+                        </div>
+                    </div>
+                    <button onclick="triggerDownload('${doc.id}', '${doc.title}')" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition flex-shrink-0 shadow-md">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>ดาวน์โหลดฟรี</span>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function triggerDownload(id, title) {
+            const cntElem = document.getElementById(`dl-cnt-${id}`);
+            if (cntElem) {
+                const current = parseInt(cntElem.innerText) || 0;
+                cntElem.innerText = current + 1;
+            }
+            if (db) {
+                db.collection("downloads").doc(String(id)).update({
+                    downloads: firebase.firestore.FieldValue.increment(1)
+                }).catch(e => console.warn(e));
+            }
+            showToast(`เริ่มดาวน์โหลด: ${title}`);
+
+            // สร้าง mock file text ให้ดาวน์โหลดจริง
+            try {
+                const sampleContent = `ศูนย์การเรียนรู้ประธานโบ้ - เอกสารเผยแพร่เพื่อการศึกษา\n\nหัวข้อ: ${title}\nจัดทำโดย: ศูนย์การเรียนรู้ประธานโบ้\nเว็บไซต์: PHATHANBO Knowledge Center\n\nขอบคุณที่ดาวน์โหลดเอกสารจากศูนย์การเรียนรู้ของเรา\nขอให้ท่านได้รับประโยชน์สูงสุดจากเนื้อหาฉบับนี้`;
+                const blob = new Blob([sampleContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${title}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.warn('Auto download fallback:', err);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+            document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+        }
+    </script>
+</body>
+</html>

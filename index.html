@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ศูนย์การเรียนรู้ประธานโบ้ - PHATHANBO Learning Center</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#0f172a',
+                            900: '#0a0e17',
+                        },
+                        emerald: {
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        prompt: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/shared.js"></script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Top Admin Quick Control Bar (Visible only when Admin is Logged In) -->
+    <div id="adminTopBar" class="hidden sticky top-0 z-50 bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white border-b border-emerald-500/40 px-4 py-2.5 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center space-x-2 font-medium">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 mr-1"></i> โหมดผู้ดูแลระบบ (Admin Mode)
+                </span>
+                <span id="fileAccessStatus" class="inline-flex items-center text-slate-400 text-[11px]">
+                    <i data-lucide="cloud" class="w-3 h-3 mr-1 text-emerald-400"></i> เชื่อมต่อ Firebase Cloud สำเร็จ
+                </span>
+            </div>
+            <div class="flex items-center flex-wrap gap-2">
+                <button onclick="openArticleEditorModal()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium flex items-center space-x-1 transition shadow-sm">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    <span>เขียนบทความใหม่</span>
+                </button>
+                <button id="toggleInlineEditBtn" onclick="toggleInlineEditMode()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg font-medium flex items-center space-x-1 transition">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5 text-gold-400"></i>
+                    <span id="inlineEditStatusText">เปิดโหมดแก้ไขหน้าเว็บ</span>
+                </button>
+                <button onclick="saveChangesToFileDirectly()" title="บันทึกสำรองลงไฟล์ HTML ในเครื่อง" class="px-3 py-1.5 bg-teal-700 hover:bg-teal-600 text-white rounded-lg font-medium flex items-center space-x-1 transition shadow-sm">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                    <span>สำรองไฟล์ (.html)</span>
+                </button>
+                <button onclick="exportUpdatedHtmlFile()" title="ดาวน์โหลดไฟล์ HTML ตัวอัปเดตเก็บไว้" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-lg transition" title="ดาวน์โหลดไฟล์สำรอง">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="logoutAdmin()" class="px-2.5 py-1.5 bg-rose-900/60 hover:bg-rose-800 text-rose-200 rounded-lg transition ml-1" title="ออกจากระบบ">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo & Brand Name -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="scrollToTop()">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-800 flex items-center justify-center text-gold-400 font-bold text-2xl shadow-md shadow-emerald-900/20">
+                        <i data-lucide="graduation-cap" class="w-7 h-7 text-gold-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-emerald-700 via-teal-600 to-gold-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-gold-400">
+                            ศูนย์การเรียนรู้ประธานโบ้
+                        </span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-light">PHATHANBO Knowledge & Learning Center</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Menu -->
+                <nav class="hidden lg:flex items-center space-x-6 text-sm font-medium">
+                    <a href="index.html" class="text-emerald-600 dark:text-emerald-400 font-semibold transition-colors">หน้าแรก</a>
+                    <a href="articles.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">คลังบทความ</a>
+                    <a href="videos.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">วิดีโอเรียนรู้</a>
+                    <a href="downloads.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">ดาวน์โหลดเอกสาร</a>
+                    <a href="quotes-quiz.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">ข้อคิด & ควิซ</a>
+                    <a href="#about" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">เกี่ยวกับศูนย์</a>
+                </nav>
+
+                <!-- Actions Right (Search trigger, Dark mode, Mobile menu toggle) -->
+                <div class="flex items-center space-x-3">
+                    <!-- Quick Search Trigger -->
+                    <button onclick="focusSearch()" class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="ค้นหาบทความ">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Dark Mode Toggle Button -->
+                    <button id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="สลับโหมดการแสดงผล">
+                        <i id="sunIcon" data-lucide="sun" class="w-5 h-5 hidden"></i>
+                        <i id="moonIcon" data-lucide="moon" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-4 space-y-2">
+            <a href="index.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">หน้าแรก</a>
+            <a href="articles.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">คลังบทความ</a>
+            <a href="videos.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">วิดีโอเรียนรู้</a>
+            <a href="downloads.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">ดาวน์โหลดเอกสาร</a>
+            <a href="quotes-quiz.html" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">ข้อคิด & ควิซ</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">เกี่ยวกับศูนย์</a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow">
+
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-emerald-900 via-slate-900 to-slate-900 text-white py-16 lg:py-24">
+            <!-- Background Decorative Patterns -->
+            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#34d399_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-emerald-500/20 blur-3xl"></div>
+            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-96 h-96 rounded-full bg-gold-500/10 blur-3xl"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    
+                    <!-- Left Hero Content -->
+                    <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-medium">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-gold-400"></i>
+                            <span>คลังปัญญาเพื่อการเรียนรู้ไร้ขีดจำกัด</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
+                            แบ่งปันความรู้ สร้างพลังปัญญา <br class="hidden sm:inline">
+                            <span class="bg-gradient-to-r from-gold-400 via-amber-300 to-emerald-400 bg-clip-text text-transparent">
+                                ขับเคลื่อนสังคมสู่ยั่งยืน
+                            </span>
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 font-light leading-relaxed">
+                            ศูนย์รวมข่าวสาร สาระความรู้ นวัตกรรมความคิด และสื่อการเรียนรู้รอบด้าน จัดทำโดยศูนย์การเรียนรู้ประธานโบ้ เพื่อสร้างโอกาส ยกระดับศักยภาพ และพัฒนาคุณภาพชีวิตของทุกคน
+                        </p>
+
+                        <!-- Quote Box from President Bo -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm relative">
+                            <i data-lucide="quote" class="w-8 h-8 text-gold-400/30 absolute top-3 left-3"></i>
+                            <p class="text-slate-200 italic text-sm sm:text-base relative z-10 pl-6">
+                                "การเรียนรู้ไม่ใช่เรื่องของวัย แต่เป็นเข็มทิศที่จะนำพาเราข้ามผ่านทุกยุคสมัยแห่งความเปลี่ยนแปลง"
+                            </p>
+                            <span class="block text-right text-xs text-gold-400 font-medium mt-2">— ประธานโบ้</span>
+                        </div>
+
+                        <!-- CTA Buttons -->
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                            <a href="#articles" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-semibold shadow-lg shadow-emerald-900/40 flex items-center space-x-2 transition-all">
+                                <span>สำรวจบทความน่าสนใจ</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                            <a href="#downloads" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold flex items-center space-x-2 transition-all">
+                                <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                                <span>คลังเอกสารแจกฟรี</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Hero Stats / Highlight Cards -->
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                        <div class="p-6 rounded-2xl bg-slate-800/80 border border-slate-700/60 backdrop-blur text-center space-y-2 transform hover:-translate-y-1 transition">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="book-open" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white" id="statArticleCountHero">7</h3>
+                            <p class="text-xs text-slate-400">บทความความรู้ในระบบ</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-slate-800/80 border border-slate-700/60 backdrop-blur text-center space-y-2 transform hover:-translate-y-1 transition">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                                <i data-lucide="video" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white" id="statVideoCountHero">3</h3>
+                            <p class="text-xs text-slate-400">วิดีโอสื่อการเรียนรู้</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-slate-800/80 border border-slate-700/60 backdrop-blur text-center space-y-2 transform hover:-translate-y-1 transition">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center">
+                                <i data-lucide="file-text" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white" id="statDocCountHero">3</h3>
+                            <p class="text-xs text-slate-400">เอกสารคู่มือดาวน์โหลด</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-slate-800/80 border border-slate-700/60 backdrop-blur text-center space-y-2 transform hover:-translate-y-1 transition">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center">
+                                <i data-lucide="eye" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white" id="statTotalViewsHero">--</h3>
+                            <p class="text-xs text-slate-400">ยอดการเข้าชมบทความ</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Controls Section -->
+        <section class="py-8 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-20 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+                
+                <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
+                    <!-- Real-time Search Input -->
+                    <div class="relative w-full md:w-96">
+                        <i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input id="searchInput" type="text" placeholder="ค้นหาหัวข้อ ความรู้ หรือคำสำคัญ..." 
+                            class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm transition">
+                    </div>
+
+                    <!-- Category Filter Tags -->
+                    <div class="flex items-center space-x-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
+                        <button onclick="filterCategory('ทั้งหมด')" class="category-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-emerald-600 text-white shadow-sm transition">
+                            ทั้งหมด
+                        </button>
+                        <button onclick="filterCategory('การพัฒนาตนเอง')" class="category-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            การพัฒนาตนเอง
+                        </button>
+                        <button onclick="filterCategory('เทคโนโลยี')" class="category-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            เทคโนโลยี
+                        </button>
+                        <button onclick="filterCategory('การบริหารจัดการ')" class="category-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            การบริหารจัดการ
+                        </button>
+                        <button onclick="filterCategory('เศรษฐกิจและสังคม')" class="category-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            เศรษฐกิจและสังคม
+                        </button>
+                        <button onclick="filterCategory('ชุมชนและสิ่งแวดล้อม')" class="category-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            ชุมชนและสิ่งแวดล้อม
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Articles Section -->
+        <section id="articles" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="newspaper" class="w-7 h-7 text-emerald-600 dark:text-emerald-400"></i>
+                        คลังบทความและข่าวสารความรู้
+                    </h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">อัปเดตองค์ความรู้ใหม่ล่าสุดจากประธานโบ้และทีมผู้เชี่ยวชาญ</p>
+                </div>
+                <span id="articleCountBadge" class="text-xs sm:text-sm px-3 py-1 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-full font-medium">
+                    แสดงทั้งหมด
+                </span>
+            </div>
+
+            <!-- Articles Grid Container -->
+            <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Articles will be rendered dynamically via JS -->
+            </div>
+
+            <!-- Empty State Container -->
+            <div id="emptyArticlesState" class="hidden text-center py-16 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <i data-lucide="search-x" class="w-12 h-12 mx-auto text-slate-400 mb-3"></i>
+                <h3 class="text-lg font-semibold text-slate-700 dark:text-slate-300">ไม่พบบทความที่คุณกำลังค้นหา</h3>
+                <p class="text-sm text-slate-500 mt-1">ลองเปลี่ยนคำค้นหาหรือเลือกหมวดหมู่อื่นดูนะครับ</p>
+            </div>
+
+            <!-- View All / Toggle Articles Button Container -->
+            <div id="viewAllArticlesWrapper" class="mt-12 text-center">
+                <a href="articles.html" class="inline-flex items-center space-x-2 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-medium shadow-lg shadow-emerald-900/20 hover:shadow-emerald-900/30 transform hover:-translate-y-0.5 transition duration-200 text-sm">
+                    <span>ดูคลังบทความทั้งหมดในระบบ</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- Educational Videos Section -->
+        <section id="media" class="py-16 bg-slate-100 dark:bg-slate-800/60 border-y border-slate-200 dark:border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-10 text-center max-w-2xl mx-auto">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950 px-3 py-1 rounded-full">Video Learning</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
+                        วิดีโอและสื่อการเรียนรู้มัลติมีเดีย
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">เรียนรู้ง่าย ๆ ผ่านคลิปวิดีโอบรรยายและการเสวนาพิเศษโดยประธานโบ้</p>
+                </div>
+
+                <!-- Video Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Video Card 1 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm group hover:shadow-lg transition">
+                        <div class="relative aspect-video bg-slate-800 overflow-hidden cursor-pointer" onclick="openVideoModal('https://www.youtube-nocookie.com/embed/5qap5aO4i9A', 'กลยุทธ์การบริหารองค์กรยุคดิจิทัล โดย ประธานโบ้')">
+                            <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80" alt="Video Thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/20 transition">
+                                <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg transform group-hover:scale-110 transition">
+                                    <i data-lucide="play" class="w-6 h-6 fill-current ml-1"></i>
+                                </div>
+                            </div>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 bg-black/70 text-white text-xs rounded font-medium">18:45</span>
+                        </div>
+                        <div class="p-5">
+                            <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">การบริหารจัดการ</span>
+                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mt-1 group-hover:text-emerald-600 transition">
+                                กลยุทธ์การบริหารองค์กรยุคดิจิทัล โดย ประธานโบ้
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">
+                                ถอดบทเรียนการปรับตัวขององค์กรให้ก้าวทันเทคโนโลยี พร้อมแนวทางการสร้างวัฒนธรรมการเรียนรู้ในทีมงาน
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Video Card 2 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm group hover:shadow-lg transition">
+                        <div class="relative aspect-video bg-slate-800 overflow-hidden cursor-pointer" onclick="openVideoModal('https://www.youtube-nocookie.com/embed/kJQP7kiw5Fk', 'แนวคิดการพัฒนาชุมชนอย่างยั่งยืนด้วยหลักเศรษฐกิจพอเพียง')">
+                            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80" alt="Video Thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/20 transition">
+                                <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg transform group-hover:scale-110 transition">
+                                    <i data-lucide="play" class="w-6 h-6 fill-current ml-1"></i>
+                                </div>
+                            </div>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 bg-black/70 text-white text-xs rounded font-medium">24:10</span>
+                        </div>
+                        <div class="p-5">
+                            <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">ชุมชนและสิ่งแวดล้อม</span>
+                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mt-1 group-hover:text-emerald-600 transition">
+                                แนวคิดการพัฒนาชุมชนอย่างยั่งยืน
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">
+                                เสวนาพิเศษว่าด้วยการประยุกต์ใช้ภูมิปัญญาท้องถิ่นร่วมกับเทคโนโลยีสมัยใหม่เพื่อสร้างรายได้ชุมชน
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Video Card 3 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm group hover:shadow-lg transition">
+                        <div class="relative aspect-video bg-slate-800 overflow-hidden cursor-pointer" onclick="openVideoModal('https://www.youtube-nocookie.com/embed/aircAruvnKk', '5 ทักษะสำคัญในยุค AI ที่ทุกคนต้องเรียนรู้')">
+                            <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80" alt="Video Thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/20 transition">
+                                <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg transform group-hover:scale-110 transition">
+                                    <i data-lucide="play" class="w-6 h-6 fill-current ml-1"></i>
+                                </div>
+                            </div>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 bg-black/70 text-white text-xs rounded font-medium">12:30</span>
+                        </div>
+                        <div class="p-5">
+                            <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">เทคโนโลยี</span>
+                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mt-1 group-hover:text-emerald-600 transition">
+                                5 ทักษะสำคัญในยุค AI ที่ทุกคนต้องรู้
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">
+                                เจาะลึกทักษะ Soft Skill และ Hard Skill ที่จะช่วยให้คุณทำงานร่วมกับปัญญาประดิษฐ์ได้อย่างมีประสิทธิภาพ
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10 text-center">
+                    <a href="videos.html" class="inline-flex items-center space-x-2 px-8 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs sm:text-sm font-medium transition shadow-md">
+                        <span>ดูคลังวิดีโอทั้งหมด</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Document Download Hub Section -->
+        <section id="downloads" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-semibold text-gold-500 uppercase tracking-wider">Free Resources</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-2">
+                        <i data-lucide="folder-down" class="w-7 h-7 text-gold-500"></i>
+                        คลังเอกสารและคู่มือดาวน์โหลด
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 md:mt-0">
+                    คู่มือ เอกสารวิชาการ และ E-Book เพื่อการศึกษาฟรี
+                </p>
+            </div>
+
+            <!-- Documents Table / List -->
+            <div id="downloadsList" class="space-y-4">
+                <!-- Javascript will insert downloads here -->
+            </div>
+
+            <div class="mt-10 text-center">
+                <a href="downloads.html" class="inline-flex items-center space-x-2 px-8 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs sm:text-sm font-semibold transition shadow-md">
+                    <span>ดูและดาวน์โหลดเอกสารทั้งหมด</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- Interactive Widget & Self-Assessment Quiz -->
+        <section id="interactive" class="py-16 bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    
+                    <!-- Left: Daily Tip Widget -->
+                    <div class="lg:col-span-5 space-y-6 bg-white/5 border border-white/10 p-6 sm:p-8 rounded-3xl backdrop-blur-md">
+                        <div class="flex items-center space-x-3 text-gold-400">
+                            <i data-lucide="lightbulb" class="w-6 h-6"></i>
+                            <h3 class="font-bold text-lg">ข้อคิดข้อปฏิบัติตนประจำวัน</h3>
+                        </div>
+                        <blockquote id="dailyQuoteText" class="text-lg text-slate-200 italic font-light leading-relaxed">
+                            "ความล้มเหลวไม่ใช่จุดจบ แต่เป็นแบบฝึกหัดบทสำคัญที่ทำให้เราเติบโตอย่างมั่นคง"
+                        </blockquote>
+                        <div class="flex items-center justify-between border-t border-white/10 pt-4">
+                            <span class="text-xs text-slate-400">— คติธรรมคำสอน ประธานโบ้</span>
+                            <div class="flex items-center space-x-3">
+                                <a href="quotes-quiz.html" class="text-xs text-gold-400 hover:underline flex items-center space-x-1 font-medium">
+                                    <span>ดูคลังข้อคิด</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <button onclick="getRandomQuote()" class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center space-x-1 font-medium">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                    <span>สุ่มข้อคิด</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Knowledge Quiz -->
+                    <div class="lg:col-span-7 bg-white dark:bg-slate-900 text-slate-800 dark:text-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold px-3 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-full">
+                                ควิซวัดความรู้อย่างง่าย
+                            </span>
+                            <div class="flex items-center space-x-2">
+                                <span id="quizScoreText" class="text-xs text-slate-500 font-medium">คำถามข้อที่ 1 / 3</span>
+                                <span class="text-slate-300 dark:text-slate-700">•</span>
+                                <a href="quotes-quiz.html" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-1">
+                                    <span>ไปหน้าควิซเต็ม</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div id="quizContainer" class="space-y-6">
+                            <h4 id="quizQuestion" class="text-lg sm:text-xl font-bold">
+                                คำถาม: หลักการสำคัญของการเรียนรู้ตลอดชีวิต (Life-long Learning) คืออะไร?
+                            </h4>
+                            <div id="quizOptions" class="space-y-3">
+                                <!-- Options populated by JS -->
+                            </div>
+                        </div>
+
+                        <div id="quizResult" class="hidden text-center py-6 space-y-4">
+                            <div class="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto">
+                                <i data-lucide="award" class="w-8 h-8"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold">ยินดีด้วย! คุณทำแบบทดสอบเสร็จสิ้น</h3>
+                            <p id="quizScoreResult" class="text-slate-600 dark:text-slate-400 text-sm">คุณได้คะแนน 3 จาก 3 คะแนน</p>
+                            <button onclick="resetQuiz()" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition">
+                                ทำแบบทดสอบอีกครั้ง
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- About President Bo Center Section -->
+        <section id="about" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-gradient-to-br from-slate-900 to-emerald-950 rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl">
+                <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-gold-500/10 blur-3xl"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    
+                    <div class="lg:col-span-4 flex justify-center">
+                        <div class="relative">
+                            <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-2xl overflow-hidden border-4 border-emerald-500/30 shadow-2xl">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" alt="ประธานโบ้" class="w-full h-full object-cover">
+                            </div>
+                            <div class="absolute -bottom-4 -right-4 px-4 py-2 bg-gold-500 text-slate-950 font-bold rounded-xl text-xs shadow-lg">
+                                ผู้ก่อตั้งศูนย์ฯ
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-8 space-y-4 text-center lg:text-left">
+                        <span class="text-xs font-semibold text-emerald-400 tracking-wider uppercase">เกี่ยวกับเรา</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold">ศูนย์การเรียนรู้ประธานโบ้</h2>
+                        <p class="text-slate-300 text-sm sm:text-base font-light leading-relaxed">
+                            มุ่งมั่นที่จะเป็นแหล่งทรัพยากรการเรียนรู้เปิดสาธารณะ (Open Learning Space) ที่รวบรวมบทความความรู้ สาระพัฒนาตนเอง เทคโนโลยี นวัตกรรม และแนวทางการบริหารจัดการ เพื่อสร้างความเข้มแข็งให้แก่ชุมชน สังคม และบุคลากรทุกระดับชั้น
+                        </p>
+                        <div class="pt-4 flex flex-wrap justify-center lg:justify-start gap-4 text-xs sm:text-sm text-slate-300">
+                            <div class="flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-lg">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                                <span>เข้าถึงฟรี ไม่มีค่าใช้จ่าย</span>
+                            </div>
+                            <div class="flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-lg">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                                <span>อัปเดตเนื้อหาทุกสัปดาห์</span>
+                            </div>
+                            <div class="flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-lg">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                                <span>ผู้ทรงคุณวุฒิกลั่นกลองเนื้อหา</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                
+                <!-- Brand Info -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-gold-400">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-lg font-bold text-white">ศูนย์การเรียนรู้ประธานโบ้</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        คลังปัญญาออนไลน์เพื่อการเรียนรู้ไร้ขีดจำกัด ยกระดับศักยภาพด้วยความรู้และนวัตกรรม
+                    </p>
+                    <div class="flex space-x-3 text-slate-400">
+                        <a href="#" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition" title="Facebook">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition" title="YouTube">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition" title="Email"><i data-lucide="mail" class="w-4 h-4"></i></a>
+                    </div>
+                </div>
+
+                <!-- Fast Links -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4">ลิงก์รวดเร็ว</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#articles" class="hover:text-emerald-400 transition">คลังบทความความรู้</a></li>
+                        <li><a href="#media" class="hover:text-emerald-400 transition">วิดีโอสื่อการเรียนรู้</a></li>
+                        <li><a href="#downloads" class="hover:text-emerald-400 transition">ดาวน์โหลดเอกสารวิชาการ</a></li>
+                        <li><a href="#interactive" class="hover:text-emerald-400 transition">ควิซทดสอบความรู้ประจำวัน</a></li>
+                        <li><a href="#about" class="hover:text-emerald-400 transition">ประวัติศูนย์การเรียนรู้</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Details -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4">การติดต่อเรา</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li class="flex items-start space-x-2">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5"></i>
+                            <span>ศูนย์เรียนรู้ประธานโบ้ เลขที่ 113/82 ม.2 ต.พยุหะ อ.พยุหะคีรี จ.นครสวรรค์ 60130</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i data-lucide="phone" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
+                            <span>094-392-6453</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i data-lucide="mail" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
+                            <span>phathanbo@gmail.com</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4">รับข่าวสารและบทความใหม่</h4>
+                    <p class="text-xs mb-3">สมัครรับจดหมายข่าวเพื่อไม่ให้พลาดบทความสำคัญ</p>
+                    <form onsubmit="handleSubscribe(event)" class="space-y-2">
+                        <input type="email" required placeholder="ใส่อีเมลของคุณ..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-lg text-xs transition">
+                            สมัครรับข่าวสาร
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <div class="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+                <p>© 2026 ศูนย์การเรียนรู้ประธานโบ้ (President Bo Learning Center). สงวนลิขสิทธิ์ทุกประการ</p>
+                <div class="flex items-center space-x-3">
+                    <a href="admin.html" class="flex items-center space-x-1.5 text-slate-400 hover:text-emerald-400 transition-colors py-1.5 px-3 rounded-xl border border-slate-800 hover:border-emerald-500/50 bg-slate-900/60">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>ระบบจัดการหลังบ้าน (Admin Portal)</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Article Reader Modal -->
+    <div id="articleModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="relative">
+                <img id="modalImage" src="" alt="" class="w-full h-64 object-cover rounded-t-3xl">
+                <button onclick="closeArticleModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 sm:p-8 space-y-4">
+                <div class="flex items-center space-x-3 text-xs">
+                    <span id="modalCategory" class="px-3 py-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-full font-medium"></span>
+                    <span id="modalDate" class="text-slate-400"></span>
+                    <span id="modalReadTime" class="text-slate-400"></span>
+                </div>
+                <h2 id="modalTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white"></h2>
+                <div id="modalContent" class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed space-y-4 border-t border-slate-100 dark:border-slate-800 pt-4">
+                    <!-- Dynamic Body -->
+                </div>
+                <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                    <button onclick="closeArticleModal()" class="px-6 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+                        ปิดหน้าต่าง
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl relative">
+            <button onclick="closeAdminLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-3 shadow-inner">
+                    <i data-lucide="shield-check" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">เข้าสู่ระบบแอดมิน</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">จัดการบทความและปรับแต่งเนื้อหาเว็บไซต์</p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">รหัสผ่านผู้ดูแล (Admin Password)</label>
+                    <input type="password" id="adminPasswordInput" placeholder="ระบุรหัสผ่านผู้ดูแลระบบ" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl text-sm transition shadow-md shadow-emerald-900/20">
+                    ยืนยันการเข้าสู่ระบบ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Article Editor Modal (Create / Edit Article) -->
+    <div id="articleEditorModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="pen-tool" class="w-5 h-5 text-emerald-500"></i>
+                    <h3 id="editorModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">เพิ่มบทความใหม่</h3>
+                </div>
+                <button onclick="closeArticleEditorModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="handleSaveArticle(event)" class="mt-5 space-y-4">
+                <input type="hidden" id="editingArticleId" value="">
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">หัวข้อบทความ *</label>
+                    <input type="text" id="articleTitleInput" required placeholder="ใส่หัวข้อบทความ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">หมวดหมู่ *</label>
+                        <select id="articleCategoryInput" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="การบริหารจัดการ">การบริหารจัดการ</option>
+                            <option value="เทคโนโลยี">เทคโนโลยี</option>
+                            <option value="การพัฒนาตนเอง">การพัฒนาตนเอง</option>
+                            <option value="เศรษฐกิจและสังคม">เศรษฐกิจและสังคม</option>
+                            <option value="ชุมชนและสิ่งแวดล้อม">ชุมชนและสิ่งแวดล้อม</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ระยะเวลาอ่าน</label>
+                        <input type="text" id="articleReadTimeInput" placeholder="เช่น อ่าน 5 นาที" value="อ่าน 5 นาที" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ลิงก์ภาพหน้าปก (URL รูปภาพ)</label>
+                    <input type="url" id="articleImageInput" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-[11px] text-slate-400 mt-1">ปล่อยว่างได้ ระบบจะใส่ภาพเริ่มต้นสวยงามให้ทันที</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">คำสรุปสั้น (แสดงในการ์ดหน้าแรก) *</label>
+                    <textarea id="articleSummaryInput" rows="2" required placeholder="เกริ่นนำสรุปสาระสำคัญของบทความ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">เนื้อหาบทความฉบับเต็ม (รองรับข้อความและ HTML) *</label>
+                    <textarea id="articleContentInput" rows="7" required placeholder="เขียนเนื้อหาบทความที่นี่ สามารถใช้ &lt;p&gt;, &lt;h3&gt;, &lt;ul&gt; หรือข้อความธรรมดาได้..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-xs"></textarea>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closeArticleEditorModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition shadow-md shadow-emerald-900/20 flex items-center space-x-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>บันทึกบทความ</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div id="videoModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-2xl max-w-4xl w-full overflow-hidden border border-slate-800 shadow-2xl">
+            <div class="flex justify-between items-center p-4 border-b border-slate-800 text-white">
+                <h3 id="videoModalTitle" class="font-bold text-sm sm:text-base truncate pr-4"></h3>
+                <button onclick="closeVideoModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="aspect-video bg-black">
+                <iframe id="videoIframe" class="w-full h-full" src="" title="Video Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center space-x-3 text-sm">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toastMsg">ดำเนินการสำเร็จ</span>
+        </div>
+    </div>
+
+    <!-- Firebase App & Firestore SDKs (Compat version for smooth browser integration) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjeYsWA0djxLROjNQgITFMFBSbzTqW-zQ",
+            authDomain: "phathanbo-93540.firebaseapp.com",
+            projectId: "phathanbo-93540",
+            storageBucket: "phathanbo-93540.firebasestorage.app",
+            messagingSenderId: "877506658684",
+            appId: "1:877506658684:web:60641c0703385d38ee64f9",
+            measurementId: "G-H4NPZJCP4H"
+        };
+
+        // Initialize Firebase & Firestore
+        let db = null;
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            db = firebase.firestore();
+            console.log("Firebase initialized successfully.");
+        } catch (e) {
+            console.error("Firebase init error:", e);
+        }
+    </script>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data Store: Articles
+        const defaultArticlesData = [
+            {
+                id: 1,
+                title: 'แนวคิดการพัฒนาผู้นำรุ่นใหม่ในการบริหารความเปลี่ยนแปลง',
+                category: 'การบริหารจัดการ',
+                date: '28 ต.ค. 2026',
+                readTime: 'อ่าน 5 นาที',
+                views: 1420,
+                image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80',
+                summary: 'ถอดบทเรียนว่าด้วยคุณสมบัติสำคัญของผู้นำยุคใหม่ ที่ต้องมีความยืดหยุ่น การสื่อสารที่ชัดเจน และการเข้าใจคนในองค์กร...',
+                content: `
+                    <p>การบริหารงานในปัจจุบันมีความซับซ้อนและเปลี่ยนแปลงอย่างรวดเร็ว ผู้นำองค์กรจึงไม่สามารถใช้วิธีการแบบเดิม ๆ ในการนำพาองค์กรได้อีกต่อไป</p>
+                    <h3 class="text-lg font-bold text-emerald-600 dark:text-emerald-400">3 เสาหลักของการเป็นผู้นำยุคใหม่:</h3>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li><strong>Adaptability (ความสามารถในการปรับตัว):</strong> ยอมรับความท้าทายใหม่และพร้อมเรียนรู้สิ่งใหม่อยู่เสมอ</li>
+                        <li><strong>Empathy (ความเข้าอกเข้าใจ):</strong> รับฟังและเข้าใจมุมมองของทีมงาน เพื่อสร้างสภาพแวดล้อมการทำงานที่ไว้วางใจกัน</li>
+                        <li><strong>Visionary Communication (การสื่อสารวิสัยทัศน์):</strong> ถ่ายทอดเป้าหมายให้ชัดเจนและเกิดแรงบันดาลใจ</li>
+                    </ul>
+                    <p>ประธานโบ้ได้เน้นย้ำเสมอว่า "ผู้นำที่ดีไม่ได้สร้างสาวก แต่สร้างผู้นำรุ่นต่อไปขึ้นมาทดแทน"</p>
+                `
+            },
+            {
+                id: 2,
+                title: 'ปัญญาประดิษฐ์ (AI) กับโอกาสใหม่ของธุรกิจชุมชน',
+                category: 'เทคโนโลยี',
+                date: '25 ต.ค. 2026',
+                readTime: 'อ่าน 7 นาที',
+                views: 2890,
+                image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+                summary: 'การประยุกต์ใช้ AI ในการสร้างคอนเทนต์ การตลาดออนไลน์ และการจัดการสินค้าสำหรับวิสาหกิจชุมชนอย่างได้ผล...',
+                content: `
+                    <p>เทคโนโลยีปัญญาประดิษฐ์ไม่ได้จำกัดอยู่เพียงแค่บริษัทเทคโนโลยีขนาดใหญ่อีกต่อไป แต่กำลังกลายเป็นเครื่องมือสำคัญสำหรับผู้ประกอบการท้องถิ่น</p>
+                    <p>ศูนย์การเรียนรู้ประธานโบ้ได้นำเสนอแนวทาง 4 ขั้นตอนในการนำ AI มาช่วยเพิ่มมูลค่าสินค้าชุมชน ตั้งแต่การช่วยเขียนคำอธิบายสินค้า การออกแบบภาพโปรโมต ไปจนถึงการตอบคำถามลูกค้าอัตโนมัติ</p>
+                `
+            },
+            {
+                id: 3,
+                title: 'เทคนิคการบริหารเวลาและสร้างสมดุลชีวิต (Work-Life Harmony)',
+                category: 'การพัฒนาตนเอง',
+                date: '20 ต.ค. 2026',
+                readTime: 'อ่าน 4 นาที',
+                views: 980,
+                image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=80',
+                summary: 'จัดระเบียบความคิด Priority Matrix และการจัดสรรเวลาพลังงานเพื่อชีวิตที่มีความสุขและได้ผลงานยอดเยี่ยม...',
+                content: `
+                    <p>การทำงานหนักไม่ได้หมายความว่าจะได้ผลงานที่ดีเสมอไป การจัด priority และรักษาสุขภาพกาย สุขภาพจิต คือกุญแจสำคัญสู่ความสำเร็จระยะยาว</p>
+                `
+            },
+            {
+                id: 4,
+                title: 'การวางแผนการเงินส่วนบุคคลและภูมิคุ้มกันทางเศรษฐกิจ',
+                category: 'เศรษฐกิจและสังคม',
+                date: '15 ต.ค. 2026',
+                readTime: 'อ่าน 6 นาที',
+                views: 3100,
+                image: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=800&q=80',
+                summary: 'สร้างเงินสำรองฉุกเฉิน การบริหารหนี้สินอย่างมีสติ และการลงทุนความรู้เพื่อต่อยอดรายได้ในอนาคต...',
+                content: `
+                    <p>ความมั่นคงทางการเงินเริ่มต้นจากการมีวินัย และการเข้าใจความเสี่ยง ศูนย์เรียนรู้ประธานโบ้ขอนำเสนอแนวทางการบริหารสภาพคล่องเงินสดในครัวเรือนเพื่อรับมือความผันผวน</p>
+                `
+            },
+            {
+                id: 5,
+                title: 'การจัดการขยะในชุมชนแบบครบวงจร สร้างรายได้ ลดโลกร้อน',
+                category: 'ชุมชนและสิ่งแวดล้อม',
+                date: '10 ต.ค. 2026',
+                readTime: 'อ่าน 5 นาที',
+                views: 1750,
+                image: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80',
+                summary: 'โมเดลการคัดแยกขยะเพื่อรีไซเคิล และการทำปุ๋ยหมักชีวภาพเปลี่ยนขยะให้เป็นสวัสดิการของคนในชุมชน...',
+                content: `
+                    <p>โครงการสิ่งแวดล้อมยั่งยืนเริ่มต้นจากหน้าบ้านของเราเอง บทความนี้จะเล่าถึงกรณีศึกษาของชุมชนต้นแบบที่เปลี่ยนขยะเป็นสวัสดิการชุมชน</p>
+                `
+            },
+            {
+                id: 6,
+                title: 'การสื่อสารอย่างทรงพลังด้วย Storytelling ในการทำงาน',
+                category: 'การพัฒนาตนเอง',
+                date: '05 ต.ค. 2026',
+                readTime: 'อ่าน 5 นาที',
+                views: 2150,
+                image: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=800&q=80',
+                summary: 'เปลี่ยนข้อมูลตัวเลขที่น่าเบื่อ ให้กลายเป็นเรื่องเล่าที่ประทับใจผู้ฟังและโน้มน้าวใจได้อย่างมีประสิทธิภาพ...',
+                content: `
+                    <p>เรื่องเล่าที่ดีสามารถเปลี่ยนมุมมองและสร้างแรงขับเคลื่อนอันยิ่งใหญ่ได้อย่างไม่น่าเชื่อ บทความนี้จะพาทุกท่านไปรู้วิธีโครงสร้างการเล่าเรื่องแบบ HERO Framework</p>
+                `
+            }
+        ];
+
+        // Data Store: Download Documents
+        const downloadsData = [
+            {
+                title: 'คู่มือการพัฒนาทักษะดิจิทัลสำหรับผู้ประกอบการชุมชน 2026',
+                category: 'คู่มือวิชาการ',
+                size: '4.5 MB',
+                downloads: 1240,
+                format: 'PDF'
+            },
+            {
+                title: 'รายงานการศึกษาแนวทางการสร้างความยั่งยืนในระดับท้องถิ่น',
+                category: 'รายงานวิจัย',
+                size: '8.2 MB',
+                downloads: 890,
+                format: 'PDF'
+            },
+            {
+                title: 'E-Book: 100 ข้อคิดการทำงานและการดำเนินชีวิต โดย ประธานโบ้',
+                category: 'หนังสืออิเล็กทรอนิกส์',
+                size: '12.1 MB',
+                downloads: 3450,
+                format: 'EPUB / PDF'
+            }
+        ];
+
+        // Data Store: Quotes
+        const quotesList = [
+            "ความล้มเหลวไม่ใช่จุดจบ แต่เป็นแบบฝึกหัดบทสำคัญที่ทำให้เราเติบโตอย่างมั่นคง",
+            "การเรียนรู้ที่แท้จริง ไม่ได้จบลงเมื่อเราออกจากห้องเรียน แต่เริ่มต้นเมื่อเราเจอปัญหาจริง",
+            "สิ่งที่เราสร้างไว้ในจิตใจของผู้คน ยั่งยืนกว่าสิ่งที่เราสร้างด้วยคอนกรีต",
+            "เปิดใจให้กว้าง ฟังให้มากกว่าพูด และพร้อมเปลี่ยนความคิดเมื่อพบข้อมูลที่ดีกว่า"
+        ];
+
+        // Data Store: Quiz Questions
+        const quizQuestions = [
+            {
+                question: "1. เป้าหมายสำคัญของการเรียนรู้ตลอดชีวิต (Life-long Learning) คือข้อใด?",
+                options: [
+                    "ก) การหยุดเรียนรู้เมื่อจบปริญญาหรือมีงานทำแล้ว",
+                    "ข) การปรับตัวและพัฒนาทักษะตนเองอย่างต่อเนื่องเพื่อตอบรับการเปลี่ยนแปลง",
+                    "ค) การอ่านหนังสือให้ได้วันละ 10 เล่มโดยไม่นำไปใช้จริง",
+                    "ง) การรอให้องค์กรหรือนายจ้างสั่งให้ไปอบรมเท่านั้น"
+                ],
+                correct: 1
+            },
+            {
+                question: "2. ข้อคิดของประธานโบ้ที่ว่า 'สิ่งที่เราสร้างไว้ในจิตใจของผู้คน ยั่งยืนกว่าสิ่งที่เราสร้างด้วยคอนกรีต' สื่อถึงเรื่องใด?",
+                options: [
+                    "ก) การก่อสร้างสิ่งปลูกสร้างที่ได้มาตรฐานสากล",
+                    "ข) การลดต้นทุนการใช้วัสดุก่อสร้างในชุมชน",
+                    "ค) การปลูกฝังปัญญา ความดี และการพัฒนาคุณค่าในจิตใจมนุษย์",
+                    "ง) การห้ามสร้างอาคารหรือสิ่งปลูกสร้างใหม่ในชุมชน"
+                ],
+                correct: 2
+            },
+            {
+                question: "3. คุณลักษณะของผู้นำยุคใหม่ (Modern Leader) ตามแนวคิดของศูนย์การเรียนรู้คือข้อใด?",
+                options: [
+                    "ก) ออกคำสั่งอย่างเดียวโดยไม่รับฟังความคิดเห็นของทีม",
+                    "ข) หลีกเลี่ยงการใช้เทคโนโลยีและนวัตกรรมใหม่ๆ",
+                    "ค) ทำงานคนเดียวทุกอย่างเพื่อความรวดเร็วและป้องกันข้อผิดพลาด",
+                    "ง) ความเข้าอกเข้าใจ (Empathy) และการสร้างผู้นำรุ่นต่อไปขึ้นมาทดแทน"
+                ],
+                correct: 3
+            }
+        ];
+
+        // State Variables
+        let activeCategory = 'ทั้งหมด';
+        let bookmarkedIds = new Set();
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let isAdminLoggedIn = false;
+        let isInlineEditing = false;
+        let fileHandle = null;
+        let showAllArticles = false;
+        const DEFAULT_ARTICLE_LIMIT = 6;
+
+        // Load Articles from LocalStorage if available
+        let articlesData = [];
+        try {
+            const saved = localStorage.getItem('phathanbo_articles');
+            if (saved) {
+                articlesData = JSON.parse(saved);
+            } else {
+                articlesData = defaultArticlesData;
+            }
+        } catch(e) {
+            articlesData = defaultArticlesData;
+        }
+
+        // Initialize App on DOM Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check Admin Session
+            if (sessionStorage.getItem('phathanbo_admin') === 'true') {
+                setAdminUI(true);
+            }
+            lucide.createIcons();
+            renderArticles();
+            renderDownloads();
+            loadQuizQuestion();
+            setupSearchListener();
+            updateLiveStats();
+
+            // Sync with Firebase Firestore (Realtime)
+            initFirestoreSync();
+        });
+
+        // Sync and listen to articles in Firestore
+        function initFirestoreSync() {
+            if (!db) {
+                console.warn("Firestore db not available. Using local cache.");
+                return;
+            }
+
+            db.collection("articles").orderBy("createdAt", "desc").onSnapshot(async (snapshot) => {
+                if (!snapshot.empty) {
+                    const cloudArticles = [];
+                    snapshot.forEach(doc => {
+                        cloudArticles.push({
+                            id: doc.id,
+                            ...doc.data()
+                        });
+                    });
+                    articlesData = cloudArticles;
+                    saveArticlesToLocalStorage();
+                    renderArticles();
+                    updateLiveStats();
+                    console.log("Articles synced from Firestore:", cloudArticles.length);
+                } else {
+                    // If Firestore collection is empty, seed default articles
+                    console.log("Firestore collection empty. Seeding initial articles...");
+                    for (const art of defaultArticlesData) {
+                        try {
+                            const { id, ...artWithoutId } = art;
+                            await db.collection("articles").doc(String(id)).set({
+                                ...artWithoutId,
+                                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                        } catch (e) {
+                            console.warn("Error seeding article:", e);
+                        }
+                    }
+                }
+            }, (error) => {
+                console.warn("Firestore snapshot error (using offline data):", error);
+            });
+        }
+
+        // Update Hero Live Statistics directly from real data
+        function updateLiveStats() {
+            // 1. Article count
+            const articleCountElem = document.getElementById('statArticleCountHero');
+            if (articleCountElem) {
+                articleCountElem.innerText = articlesData.length;
+            }
+
+            // 2. Video count (actual count in page)
+            const videoCards = document.querySelectorAll('#media .aspect-video');
+            const videoCountElem = document.getElementById('statVideoCountHero');
+            if (videoCountElem) {
+                videoCountElem.innerText = videoCards.length || 3;
+            }
+
+            // 3. Document count
+            const docCountElem = document.getElementById('statDocCountHero');
+            if (docCountElem) {
+                docCountElem.innerText = downloadsData.length || 3;
+            }
+
+            // 4. Real Total Views from all articles
+            const totalViewsElem = document.getElementById('statTotalViewsHero');
+            if (totalViewsElem) {
+                const totalViews = articlesData.reduce((sum, item) => sum + (parseInt(item.views) || 0), 0);
+                totalViewsElem.innerText = totalViews > 999 ? (totalViews / 1000).toFixed(1) + 'K' : totalViews;
+            }
+        }
+
+        // Theme Toggle (Dark / Light Mode)
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                html.classList.add('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Smooth Scroll to Top
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Focus Search Bar
+        function focusSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.focus();
+            searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Category Filter Handling
+        function filterCategory(categoryName) {
+            activeCategory = categoryName;
+
+            // Update UI buttons
+            const buttons = document.querySelectorAll('.category-btn');
+            buttons.forEach(btn => {
+                if (btn.innerText.trim() === categoryName) {
+                    btn.className = "category-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-emerald-600 text-white shadow-sm transition";
+                } else {
+                    btn.className = "category-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+                }
+            });
+
+            renderArticles();
+        }
+
+        // Search Event Listener
+        function setupSearchListener() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', () => {
+                renderArticles();
+            });
+        }
+
+        // Render Articles Grid
+        function renderArticles() {
+            const grid = document.getElementById('articlesGrid');
+            const emptyState = document.getElementById('emptyArticlesState');
+            const badge = document.getElementById('articleCountBadge');
+            const viewAllWrapper = document.getElementById('viewAllArticlesWrapper');
+            const viewAllBtn = document.getElementById('viewAllArticlesBtn');
+            const viewAllText = document.getElementById('viewAllArticlesText');
+            const viewAllIcon = document.getElementById('viewAllArticlesIcon');
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            // Filter logic
+            const filtered = articlesData.filter(item => {
+                const matchesCategory = (activeCategory === 'ทั้งหมด') || (item.category === activeCategory);
+                const matchesSearch = item.title.toLowerCase().includes(query) || 
+                                      item.summary.toLowerCase().includes(query) ||
+                                      item.category.toLowerCase().includes(query);
+                return matchesCategory && matchesSearch;
+            });
+
+            // Determine display list: Top 3 latest articles on homepage
+            const displayedArticles = filtered.slice(0, 3);
+            badge.innerText = `แสดง 3 บทความล่าสุด`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                if (viewAllWrapper) viewAllWrapper.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            if (viewAllWrapper) viewAllWrapper.classList.remove('hidden');
+
+            grid.innerHTML = displayedArticles.map(article => {
+                const articleIdStr = String(article.id);
+                const isBookmarked = bookmarkedIds.has(articleIdStr);
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
+                        <a href="article.html?id=${articleIdStr}" class="relative h-48 overflow-hidden block">
+                            <img src="${article.image}" alt="${article.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <span class="absolute top-3 left-3 px-3 py-1 bg-slate-900/80 backdrop-blur-md text-emerald-400 text-xs rounded-full font-medium">
+                                ${article.category}
+                            </span>
+                        </a>
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between text-xs text-slate-400">
+                                    <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${article.date}</span>
+                                    <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${article.readTime}</span>
+                                </div>
+                                <a href="article.html?id=${articleIdStr}">
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition line-clamp-2 mt-1">
+                                        ${article.title}
+                                    </h3>
+                                </a>
+                                <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed line-clamp-3">
+                                    ${article.summary}
+                                </p>
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                <span class="text-xs text-slate-400 flex items-center gap-1">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> ${article.views || 0} เข้าชม
+                                </span>
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="toggleBookmark('${articleIdStr}')" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-gold-500 transition" title="บันทึกไว้ดูภายหลัง">
+                                        <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-gold-500 text-gold-500' : ''}"></i>
+                                    </button>
+                                    <a href="article.html?id=${articleIdStr}" class="px-4 py-1.5 bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-medium text-xs rounded-lg hover:bg-emerald-600 hover:text-white transition flex items-center space-x-1">
+                                        <span>อ่านต่อ</span>
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Toggle View All Articles
+        function toggleViewAllArticles() {
+            showAllArticles = !showAllArticles;
+            renderArticles();
+            if (!showAllArticles) {
+                const articlesElem = document.getElementById('articles');
+                if (articlesElem) {
+                    articlesElem.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        }
+
+        // Bookmark Toggle Function
+        function toggleBookmark(id) {
+            if (bookmarkedIds.has(id)) {
+                bookmarkedIds.delete(id);
+                showToast('ถอนออกจากรายการบันทึกแล้ว');
+            } else {
+                bookmarkedIds.add(id);
+                showToast('บันทึกบทความเรียบร้อยแล้ว');
+            }
+            renderArticles();
+        }
+
+        // Render Downloads Hub
+        function renderDownloads() {
+            const downloadsList = document.getElementById('downloadsList');
+            downloadsList.innerHTML = downloadsData.map((doc, index) => `
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:border-emerald-500/50 transition">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 rounded-xl bg-gold-500/10 text-gold-500 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="file-text" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">${doc.category} • ${doc.format} (${doc.size})</span>
+                            <h4 class="text-base font-semibold text-slate-900 dark:text-white mt-0.5">${doc.title}</h4>
+                            <p class="text-xs text-slate-400 mt-1">ดาวน์โหลดแล้ว <span id="dl-count-${index}">${doc.downloads}</span> ครั้ง</p>
+                        </div>
+                    </div>
+                    <button onclick="triggerDownload(${index})" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center space-x-2 transition flex-shrink-0">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>ดาวน์โหลดฟรี</span>
+                    </button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Trigger Download Action
+        function triggerDownload(index) {
+            const item = downloadsData[index];
+            item.downloads += 1;
+            document.getElementById(`dl-count-${index}`).innerText = item.downloads;
+            showToast(`เริ่มการดาวน์โหลด: ${item.title}`);
+
+            try {
+                const sampleContent = `ศูนย์การเรียนรู้ประธานโบ้ - เอกสารเผยแพร่เพื่อการศึกษา\n\nหัวข้อ: ${item.title}\nจัดทำโดย: ศูนย์การเรียนรู้ประธานโบ้\nเว็บไซต์: PHATHANBO Knowledge Center\n\nขอบคุณที่ดาวน์โหลดเอกสารจากศูนย์การเรียนรู้ของเรา\nขอให้ท่านได้รับประโยชน์สูงสุดจากเนื้อหาฉบับนี้`;
+                const blob = new Blob([sampleContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${item.title}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.warn('Auto download fallback:', err);
+            }
+        }
+
+        // Open Article Full Content Reader Modal
+        function openArticleModal(id) {
+            const article = articlesData.find(a => String(a.id) === String(id));
+            if (!article) return;
+
+            document.getElementById('modalImage').src = article.image;
+            document.getElementById('modalCategory').innerText = article.category;
+            document.getElementById('modalDate').innerText = article.date;
+            document.getElementById('modalReadTime').innerText = article.readTime;
+            document.getElementById('modalTitle').innerText = article.title;
+            document.getElementById('modalContent').innerHTML = article.content;
+
+            document.getElementById('articleModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // Increment views in Firestore
+            if (db && article.id) {
+                try {
+                    db.collection("articles").doc(String(article.id)).update({
+                        views: firebase.firestore.FieldValue.increment(1)
+                    });
+                } catch (e) {
+                    console.warn("View increment error:", e);
+                }
+            }
+        }
+
+        function closeArticleModal() {
+            document.getElementById('articleModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Video Modal Controls
+        function openVideoModal(url, title) {
+            document.getElementById('videoModalTitle').innerText = title;
+            document.getElementById('videoIframe').src = url;
+            document.getElementById('videoModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVideoModal() {
+            document.getElementById('videoIframe').src = '';
+            document.getElementById('videoModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Random Quote Generator
+        function getRandomQuote() {
+            const quoteElem = document.getElementById('dailyQuoteText');
+            const random = quotesList[Math.floor(Math.random() * quotesList.length)];
+            quoteElem.style.opacity = 0;
+            setTimeout(() => {
+                quoteElem.innerText = `"${random}"`;
+                quoteElem.style.opacity = 1;
+            }, 200);
+        }
+
+        // Quiz Logic
+        function loadQuizQuestion() {
+            const quizContainer = document.getElementById('quizContainer');
+            const quizResult = document.getElementById('quizResult');
+            const scoreText = document.getElementById('quizScoreText');
+            
+            if (currentQuizIndex >= quizQuestions.length) {
+                quizContainer.classList.add('hidden');
+                quizResult.classList.remove('hidden');
+                document.getElementById('quizScoreResult').innerText = `คุณทำคะแนนได้ ${quizScore} จาก ${quizQuestions.length} คะแนน`;
+                return;
+            }
+
+            quizContainer.classList.remove('hidden');
+            quizResult.classList.add('hidden');
+
+            const current = quizQuestions[currentQuizIndex];
+            scoreText.innerText = `คำถามข้อที่ ${currentQuizIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('quizQuestion').innerText = current.question;
+
+            const optionsElem = document.getElementById('quizOptions');
+            optionsElem.innerHTML = current.options.map((opt, idx) => `
+                <button onclick="checkQuizAnswer(${idx})" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-slate-800 text-xs sm:text-sm transition flex items-center justify-between">
+                    <span>${opt}</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                </button>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function checkQuizAnswer(selectedIndex) {
+            const current = quizQuestions[currentQuizIndex];
+            if (selectedIndex === current.correct) {
+                quizScore += 1;
+                showToast('ถูกต้องครับ! +1 คะแนน');
+            } else {
+                showToast('ยังไม่ถูกต้องครับ ลองข้อต่อไปดูนะ');
+            }
+
+            currentQuizIndex += 1;
+            loadQuizQuestion();
+        }
+
+        function resetQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            loadQuizQuestion();
+        }
+
+        // Subscription Toast Handling
+        function handleSubscribe(e) {
+            e.preventDefault();
+            showToast('ขอบคุณสำหรับการติดตามรับข่าวสาร!');
+            e.target.reset();
+        }
+
+        // Display Interactive Toast Notification
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // ==========================================
+        // ADMIN & CONTENT MANAGEMENT LOGIC (CMS)
+        // ==========================================
+
+        // SHA-256 hash ของรหัสผ่านผู้ดูแลระบบ (ป้องกันการอ่านรหัสผ่าน Plaintext ในโค้ด)
+        const ADMIN_HASH = 'ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270';
+
+        function openAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('adminPasswordInput').focus();
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const pwd = document.getElementById('adminPasswordInput').value;
+            const hashedInput = await sha256(pwd);
+            if (hashedInput === ADMIN_HASH) {
+                sessionStorage.setItem('phathanbo_admin', 'true');
+                setAdminUI(true);
+                closeAdminLoginModal();
+                showToast('เข้าสู่ระบบผู้ดูแลเรียบร้อยแล้ว');
+            } else {
+                alert('รหัสผ่านไม่ถูกต้อง! กรุณาลองใหม่อีกครั้ง');
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('phathanbo_admin');
+            setAdminUI(false);
+            if (isInlineEditing) {
+                toggleInlineEditMode();
+            }
+            showToast('ออกจากระบบผู้ดูแลแล้ว');
+        }
+
+        function setAdminUI(active) {
+            isAdminLoggedIn = active;
+            const topBar = document.getElementById('adminTopBar');
+            const loginBtn = document.getElementById('adminLoginTriggerBtn');
+            const logoutBtn = document.getElementById('adminLogoutFooterBtn');
+
+            if (active) {
+                topBar.classList.remove('hidden');
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                topBar.classList.add('hidden');
+                loginBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+            renderArticles();
+        }
+
+        // Article Editor Functions
+        function openArticleEditorModal(article = null) {
+            const modal = document.getElementById('articleEditorModal');
+            const titleElem = document.getElementById('editorModalTitle');
+            const idInput = document.getElementById('editingArticleId');
+            const titleInput = document.getElementById('articleTitleInput');
+            const catInput = document.getElementById('articleCategoryInput');
+            const readTimeInput = document.getElementById('articleReadTimeInput');
+            const imgInput = document.getElementById('articleImageInput');
+            const sumInput = document.getElementById('articleSummaryInput');
+            const contInput = document.getElementById('articleContentInput');
+
+            if (article) {
+                titleElem.innerText = 'แก้ไขบทความ: ' + article.title;
+                idInput.value = article.id;
+                titleInput.value = article.title;
+                catInput.value = article.category;
+                readTimeInput.value = article.readTime || 'อ่าน 5 นาที';
+                imgInput.value = article.image || '';
+                sumInput.value = article.summary || '';
+                contInput.value = article.content || '';
+            } else {
+                titleElem.innerText = 'เพิ่มบทความใหม่';
+                idInput.value = '';
+                titleInput.value = '';
+                catInput.value = 'การบริหารจัดการ';
+                readTimeInput.value = 'อ่าน 5 นาที';
+                imgInput.value = '';
+                sumInput.value = '';
+                contInput.value = '';
+            }
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleEditorModal() {
+            document.getElementById('articleEditorModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        async function handleSaveArticle(e) {
+            e.preventDefault();
+            const id = document.getElementById('editingArticleId').value;
+            const title = document.getElementById('articleTitleInput').value.trim();
+            const category = document.getElementById('articleCategoryInput').value;
+            const readTime = document.getElementById('articleReadTimeInput').value.trim() || 'อ่าน 5 นาที';
+            let image = document.getElementById('articleImageInput').value.trim();
+            const summary = document.getElementById('articleSummaryInput').value.trim();
+            const content = document.getElementById('articleContentInput').value.trim();
+
+            if (!image) {
+                image = 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80';
+            }
+
+            const today = new Date();
+            const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+            const dateStr = `${today.getDate()} ${thaiMonths[today.getMonth()]} ${today.getFullYear() + 543}`;
+
+            const articlePayload = {
+                title,
+                category,
+                readTime,
+                image,
+                summary,
+                content,
+                date: dateStr,
+                updatedAt: firebase ? firebase.firestore.FieldValue.serverTimestamp() : new Date()
+            };
+
+            // Save to Firestore if connected
+            if (db) {
+                try {
+                    showToast('กำลังบันทึกลงคลาวด์ Firebase...');
+                    if (id) {
+                        await db.collection("articles").doc(String(id)).update(articlePayload);
+                        showToast('อัปเดตบทความบนคลาวด์เรียบร้อย');
+                    } else {
+                        articlePayload.views = 1;
+                        articlePayload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                        await db.collection("articles").add(articlePayload);
+                        showToast('เพิ่มบทความใหม่ขึ้นคลาวด์สำเร็จ');
+                    }
+                    closeArticleEditorModal();
+                    return;
+                } catch (err) {
+                    console.error("Firebase save error:", err);
+                    showToast('บันทึกลงคลาวด์ไม่สำเร็จ (บันทึกในเครื่องแทน)');
+                }
+            }
+
+            // Fallback for Local Mode / Offline
+            if (id) {
+                const index = articlesData.findIndex(a => a.id == id);
+                if (index !== -1) {
+                    articlesData[index] = {
+                        ...articlesData[index],
+                        title,
+                        category,
+                        readTime,
+                        image,
+                        summary,
+                        content
+                    };
+                    showToast('อัปเดตบทความเรียบร้อย');
+                }
+            } else {
+                const newArticle = {
+                    id: Date.now(),
+                    title,
+                    category,
+                    date: dateStr,
+                    readTime,
+                    views: 1,
+                    image,
+                    summary,
+                    content
+                };
+                articlesData.unshift(newArticle);
+                showToast('เพิ่มบทความใหม่สำเร็จ');
+            }
+
+            saveArticlesToLocalStorage();
+            closeArticleEditorModal();
+            renderArticles();
+        }
+
+        function editArticle(id) {
+            const article = articlesData.find(a => a.id == id);
+            if (article) {
+                openArticleEditorModal(article);
+            }
+        }
+
+        async function deleteArticle(id) {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบบทความนี้?')) {
+                if (db) {
+                    try {
+                        showToast('กำลังลบบทความจากคลาวด์...');
+                        await db.collection("articles").doc(String(id)).delete();
+                        showToast('ลบบทความออกจากคลาวด์เรียบร้อย');
+                        return;
+                    } catch (err) {
+                        console.error("Firebase delete error:", err);
+                        showToast('ลบบนคลาวด์ไม่สำเร็จ ลบเฉพาะในเครื่อง');
+                    }
+                }
+
+                articlesData = articlesData.filter(a => a.id != id);
+                saveArticlesToLocalStorage();
+                renderArticles();
+                showToast('ลบบทความแล้ว');
+            }
+        }
+
+        function saveArticlesToLocalStorage() {
+            try {
+                localStorage.setItem('phathanbo_articles', JSON.stringify(articlesData));
+            } catch(e) {
+                console.warn(e);
+            }
+        }
+
+        // Inline Web Content Editing
+        function toggleInlineEditMode() {
+            isInlineEditing = !isInlineEditing;
+            const btnText = document.getElementById('inlineEditStatusText');
+            const editableElements = document.querySelectorAll('h1, h2, h3, h4, p, span');
+
+            editableElements.forEach(el => {
+                // Ignore admin bar and modals
+                if (el.closest('#adminTopBar') || el.closest('#adminLoginModal') || el.closest('#articleEditorModal') || el.closest('#toast')) {
+                    return;
+                }
+                if (isInlineEditing) {
+                    el.setAttribute('contenteditable', 'true');
+                    el.classList.add('outline-dashed', 'outline-1', 'outline-amber-400');
+                } else {
+                    el.removeAttribute('contenteditable');
+                    el.classList.remove('outline-dashed', 'outline-1', 'outline-amber-400');
+                }
+            });
+
+            if (isInlineEditing) {
+                btnText.innerText = 'ปิดโหมดแก้ไข (กำลังแก้ไขสด)';
+                showToast('เปิดโหมดแก้ไขหน้าเว็บแล้ว คลิกที่ข้อความเพื่อพิมพ์แก้ได้เลย');
+            } else {
+                btnText.innerText = 'เปิดโหมดแก้ไขหน้าเว็บ';
+                showToast('ปิดโหมดแก้ไขหน้าเว็บแล้ว อย่าลืมกด "บันทึกทับไฟล์"');
+            }
+        }
+
+        // Generate Full HTML for saving
+        function generateCurrentHtmlContent() {
+            // Ensure editing outlines are turned off before generating
+            const wasEditing = isInlineEditing;
+            if (wasEditing) {
+                toggleInlineEditMode();
+            }
+
+            // Temporarily hide admin-specific views to save clean state
+            const cloneDoc = document.documentElement.cloneNode(true);
+
+            // In cloneDoc, replace defaultArticlesData with updated articlesData JSON
+            let htmlStr = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+
+            // Replace articles data in script so it persists permanently in the file
+            const dataRegex = /const defaultArticlesData = \[[\s\S]*?\];/;
+            const updatedDataString = `const defaultArticlesData = ${JSON.stringify(articlesData, null, 4)};`;
+            htmlStr = htmlStr.replace(dataRegex, updatedDataString);
+
+            if (wasEditing) {
+                toggleInlineEditMode();
+            }
+
+            return htmlStr;
+        }
+
+        // Solution 1: Direct File System Access (Chrome / Edge)
+        async function saveChangesToFileDirectly() {
+            const htmlContent = generateCurrentHtmlContent();
+
+            try {
+                // Check if browser supports File System Access API
+                if ('showSaveFilePicker' in window || 'showOpenFilePicker' in window) {
+                    if (!fileHandle) {
+                        // Ask user to pick the file once
+                        showToast('กรุณาเลือกไฟล์ code_artifact.html เพื่อบันทึกทับ');
+                        fileHandle = await window.showSaveFilePicker({
+                            suggestedName: 'code_artifact.html',
+                            types: [{
+                                description: 'HTML File',
+                                accept: { 'text/html': ['.html'] }
+                            }]
+                        });
+                    }
+
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(htmlContent);
+                    await writable.close();
+
+                    document.getElementById('fileAccessStatus').innerHTML = '<i data-lucide="check" class="w-3 h-3 mr-1 text-emerald-400"></i> บันทึกทับไฟล์จริงสำเร็จแล้ว!';
+                    lucide.createIcons();
+                    showToast('🎉 บันทึกทับลงไฟล์เรียบร้อยสมบูรณ์!');
+                    return;
+                }
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    showToast('ยกเลิกการเลือกไฟล์');
+                    return;
+                }
+                console.warn('File System Access failed, fallback to download:', err);
+            }
+
+            // Fallback to Solution 2 if API is not allowed or failed
+            exportUpdatedHtmlFile();
+        }
+
+        // Solution 2: Export / Download Updated HTML
+        function exportUpdatedHtmlFile() {
+            const htmlContent = generateCurrentHtmlContent();
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'code_artifact.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('💾 ดาวน์โหลดไฟล์ code_artifact.html ตัวอัปเดตเรียบร้อย');
+        }
+    </script>
+</body>
+</html>

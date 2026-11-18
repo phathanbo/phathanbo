@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการหลังบ้าน (Admin CMS) - ศูนย์การเรียนรู้ประธานโบ้</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 800: '#0f172a', 900: '#0a0e17' },
+                        emerald: { 600: '#059669', 700: '#047857' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    },
+                    fontFamily: { prompt: ['Prompt', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/shared.js"></script>
+    <style>
+        body { font-family: 'Prompt', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Admin Header -->
+    <header class="bg-slate-950 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-800 flex items-center justify-center text-gold-400 font-bold shadow-md">
+                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-bold text-white flex items-center gap-2">
+                    ระบบจัดการหลังบ้าน (Admin Portal)
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Cloud Connected</span>
+                </h1>
+                <p class="text-xs text-slate-400">ศูนย์การเรียนรู้ประธานโบ้ • Firebase Firestore</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <a href="index.html" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center space-x-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>เปิดดูหน้าบ้าน</span>
+            </a>
+            <button id="logoutBtn" onclick="handleLogout()" class="hidden px-3.5 py-1.5 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs font-medium flex items-center space-x-1.5 transition">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                <span>ออกจากระบบ</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-6 sm:p-8 flex flex-col justify-center">
+
+        <!-- Login Card (Shown if not logged in) -->
+        <div id="loginCard" class="max-w-md w-full mx-auto bg-slate-950/80 border border-slate-800 rounded-3xl p-8 shadow-2xl backdrop-blur">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+                    <i data-lucide="lock" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white">เข้าสู่ระบบผู้ดูแล</h2>
+                <p class="text-xs text-slate-400 mt-1">กรุณาระบุรหัสผ่านเพื่อเข้าจัดการบทความ</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">รหัสผ่านแอดมิน (Admin PIN)</label>
+                    <input type="password" id="adminPinInput" placeholder="ระบุรหัสผ่านแอดมิน" required 
+                        class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-slate-900 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl text-sm transition shadow-lg shadow-emerald-900/30">
+                    เข้าสู่ระบบจัดการ
+                </button>
+            </form>
+        </div>
+
+        <!-- Dashboard View (Shown when logged in) -->
+        <div id="dashboardView" class="hidden space-y-6">
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="newspaper" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-bold text-white" id="statArticleCount">0</span>
+                        <p class="text-xs text-slate-400">บทความทั้งหมดบนคลาวด์</p>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                        <i data-lucide="eye" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-bold text-white" id="statTotalViews">0</span>
+                        <p class="text-xs text-slate-400">ยอดเข้าชมบทความรวม</p>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-bold text-white">ต้องการเพิ่มบทความใหม่?</p>
+                        <p class="text-xs text-slate-400">เขียนและเผยแพร่ทันที</p>
+                    </div>
+                    <button onclick="openEditorModal()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl text-xs flex items-center space-x-1.5 transition shadow-lg shadow-emerald-900/30">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>เขียนบทความใหม่</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Articles Table -->
+            <div class="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+                <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="layers" class="w-5 h-5 text-emerald-500"></i>
+                        รายการบทความในระบบ
+                    </h2>
+                    <div class="relative w-full sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                        <input id="tableSearch" type="text" placeholder="ค้นหาบทความ..." oninput="renderTable()"
+                            class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900 text-slate-400 font-medium uppercase tracking-wider border-b border-slate-800">
+                            <tr>
+                                <th class="p-4">รูปภาพ</th>
+                                <th class="p-4">หัวข้อบทความ</th>
+                                <th class="p-4">หมวดหมู่</th>
+                                <th class="p-4">วันที่</th>
+                                <th class="p-4 text-center">ยอดชม</th>
+                                <th class="p-4 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="articlesTableBody" class="divide-y divide-slate-800/60">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tableEmpty" class="hidden p-12 text-center text-slate-500 text-sm">
+                    ไม่พบบทความในระบบ
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Article Editor Modal -->
+    <div id="editorModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-800 shadow-2xl p-6 sm:p-8 text-white">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="pen-tool" class="w-5 h-5 text-emerald-500"></i>
+                    <h3 id="modalTitle" class="text-lg font-bold">เพิ่มบทความใหม่</h3>
+                </div>
+                <button onclick="closeEditorModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveArticle(event)" class="mt-5 space-y-4">
+                <input type="hidden" id="editingId" value="">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">หัวข้อบทความ *</label>
+                    <input type="text" id="articleTitle" required placeholder="ใส่หัวข้อบทความ..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">หมวดหมู่ *</label>
+                        <select id="articleCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="การบริหารจัดการ">การบริหารจัดการ</option>
+                            <option value="เทคโนโลยี">เทคโนโลยี</option>
+                            <option value="การพัฒนาตนเอง">การพัฒนาตนเอง</option>
+                            <option value="เศรษฐกิจและสังคม">เศรษฐกิจและสังคม</option>
+                            <option value="ชุมชนและสิ่งแวดล้อม">ชุมชนและสิ่งแวดล้อม</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">ระยะเวลาอ่าน</label>
+                        <input type="text" id="articleReadTime" value="อ่าน 5 นาที" 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">ลิงก์ภาพหน้าปก (Image URL)</label>
+                    <input type="url" id="articleImage" placeholder="https://images.unsplash.com/..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">คำสรุปสั้น (แสดงในการ์ดหน้าแรก) *</label>
+                    <textarea id="articleSummary" rows="2" required placeholder="เกริ่นนำสรุปย่อ..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">เนื้อหาบทความฉบับเต็ม (รองรับ HTML และ &lt;p&gt;, &lt;h3&gt;) *</label>
+                    <textarea id="articleContent" rows="8" required placeholder="เขียนเนื้อหาที่นี่..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closeEditorModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm hover:bg-slate-700 transition">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition flex items-center space-x-1.5 shadow-lg shadow-emerald-900/30">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>บันทึกบทความขึ้น Cloud</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center space-x-3 text-sm">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toastMsg">ดำเนินการสำเร็จ</span>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjeYsWA0djxLROjNQgITFMFBSbzTqW-zQ",
+            authDomain: "phathanbo-93540.firebaseapp.com",
+            projectId: "phathanbo-93540",
+            storageBucket: "phathanbo-93540.firebasestorage.app",
+            messagingSenderId: "877506658684",
+            appId: "1:877506658684:web:60641c0703385d38ee64f9",
+            measurementId: "G-H4NPZJCP4H"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // SHA-256 hash ของรหัสผ่านผู้ดูแลระบบ
+        const ADMIN_HASH = 'ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270';
+        let articlesList = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            if (sessionStorage.getItem('phathanbo_admin_auth') === 'true') {
+                showDashboard();
+            }
+        });
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('adminPinInput').value;
+            const hashedInput = await sha256(pin);
+            if (hashedInput === ADMIN_HASH) {
+                sessionStorage.setItem('phathanbo_admin_auth', 'true');
+                showDashboard();
+                showToast('เข้าสู่ระบบผู้ดูแลสำเร็จ');
+            } else {
+                alert('รหัสผ่านไม่ถูกต้อง! กรุณาลองใหม่อีกครั้ง');
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('phathanbo_admin_auth');
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('loginCard').classList.remove('hidden');
+            showToast('ออกจากระบบเรียบร้อย');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginCard').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            loadArticlesRealtime();
+        }
+
+        function loadArticlesRealtime() {
+            db.collection("articles").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+                articlesList = [];
+                let viewsSum = 0;
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    articlesList.push({ id: doc.id, ...data });
+                    viewsSum += (data.views || 0);
+                });
+
+                document.getElementById('statArticleCount').innerText = articlesList.length;
+                document.getElementById('statTotalViews').innerText = viewsSum.toLocaleString();
+                renderTable();
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('articlesTableBody');
+            const empty = document.getElementById('tableEmpty');
+            const query = (document.getElementById('tableSearch')?.value || '').toLowerCase();
+
+            const filtered = articlesList.filter(a => 
+                (a.title || '').toLowerCase().includes(query) ||
+                (a.category || '').toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            tbody.innerHTML = filtered.map(a => `
+                <tr class="hover:bg-slate-900/60 transition">
+                    <td class="p-4">
+                        <img src="${a.image || 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80'}" class="w-12 h-10 object-cover rounded-lg border border-slate-700">
+                    </td>
+                    <td class="p-4 font-medium text-white max-w-xs truncate">
+                        <a href="article.html?id=${a.id}" target="_blank" class="hover:text-emerald-400 transition">
+                            ${a.title}
+                        </a>
+                    </td>
+                    <td class="p-4">
+                        <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-slate-700 text-[11px]">
+                            ${a.category || '-'}
+                        </span>
+                    </td>
+                    <td class="p-4 text-slate-400">${a.date || '-'}</td>
+                    <td class="p-4 text-center font-bold text-gold-400">${a.views || 0}</td>
+                    <td class="p-4 text-right space-x-2">
+                        <a href="article.html?id=${a.id}" target="_blank" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 inline-block" title="ดูหน้าเว็บ">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="openEditorModal('${a.id}')" class="p-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 transition" title="แก้ไข">
+                            <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteArticle('${a.id}')" class="p-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 transition" title="ลบ">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function openEditorModal(id = null) {
+            const modal = document.getElementById('editorModal');
+            const titleElem = document.getElementById('modalTitle');
+            const editingId = document.getElementById('editingId');
+
+            if (id) {
+                const item = articlesList.find(a => String(a.id) === String(id));
+                if (item) {
+                    titleElem.innerText = 'แก้ไขบทความ: ' + item.title;
+                    editingId.value = item.id;
+                    document.getElementById('articleTitle').value = item.title;
+                    document.getElementById('articleCategory').value = item.category || 'การบริหารจัดการ';
+                    document.getElementById('articleReadTime').value = item.readTime || 'อ่าน 5 นาที';
+                    document.getElementById('articleImage').value = item.image || '';
+                    document.getElementById('articleSummary').value = item.summary || '';
+                    document.getElementById('articleContent').value = item.content || '';
+                }
+            } else {
+                titleElem.innerText = 'เพิ่มบทความใหม่';
+                editingId.value = '';
+                document.getElementById('articleTitle').value = '';
+                document.getElementById('articleCategory').value = 'การบริหารจัดการ';
+                document.getElementById('articleReadTime').value = 'อ่าน 5 นาที';
+                document.getElementById('articleImage').value = '';
+                document.getElementById('articleSummary').value = '';
+                document.getElementById('articleContent').value = '';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeEditorModal() {
+            document.getElementById('editorModal').classList.add('hidden');
+        }
+
+        async function handleSaveArticle(e) {
+            e.preventDefault();
+            const id = document.getElementById('editingId').value;
+            const title = document.getElementById('articleTitle').value.trim();
+            const category = document.getElementById('articleCategory').value;
+            const readTime = document.getElementById('articleReadTime').value.trim();
+            let image = document.getElementById('articleImage').value.trim();
+            const summary = document.getElementById('articleSummary').value.trim();
+            const content = document.getElementById('articleContent').value.trim();
+
+            if (!image) {
+                image = 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80';
+            }
+
+            const today = new Date();
+            const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+            const dateStr = `${today.getDate()} ${thaiMonths[today.getMonth()]} ${today.getFullYear() + 543}`;
+
+            const payload = {
+                title, category, readTime, image, summary, content,
+                date: dateStr,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                showToast('กำลังบันทึกลงคลาวด์...');
+                if (id) {
+                    await db.collection("articles").doc(String(id)).update(payload);
+                    showToast('อัปเดตบทความสำเร็จ');
+                } else {
+                    payload.views = 1;
+                    payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection("articles").add(payload);
+                    showToast('เผยแพร่บทความใหม่สำเร็จ');
+                }
+                closeEditorModal();
+            } catch (err) {
+                console.error("Save error:", err);
+                alert('เกิดข้อผิดพลาดในการบันทึก: ' + err.message);
+            }
+        }
+
+        async function deleteArticle(id) {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบบทความนี้ออกจากระบบ Cloud?')) {
+                try {
+                    await db.collection("articles").doc(String(id)).delete();
+                    showToast('ลบบทความเรียบร้อยแล้ว');
+                } catch (err) {
+                    alert('ลบไม่สำเร็จ: ' + err.message);
+                }
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+        }
+    </script>
+</body>
+</html>
