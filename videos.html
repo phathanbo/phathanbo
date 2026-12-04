@@ -102,6 +102,14 @@
 
     <!-- Main Content Grid -->
     <main class="flex-grow py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <!-- Admin Add Video Card (Visible when logged in) -->
+        <div id="adminAddVideoBox" class="hidden mb-8">
+            <button onclick="openQuickModal('quickVideoModal')" class="w-full py-5 px-6 rounded-2xl border-2 border-dashed border-sky-500/50 bg-sky-500/5 hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 font-semibold text-sm flex items-center justify-center space-x-2 transition">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>+ เพิ่มวิดีโอใหม่ลงในคลังวิดีโอ</span>
+            </button>
+        </div>
+
         <div id="videoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <!-- Populated by JS -->
         </div>

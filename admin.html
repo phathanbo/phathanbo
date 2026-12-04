@@ -25,9 +25,36 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
     <script src="assets/shared.js"></script>
     <style>
         body { font-family: 'Prompt', sans-serif; }
+        /* Dark theme for Quill WYSIWYG editor */
+        .ql-toolbar.ql-snow {
+            border-color: #334155 !important;
+            background-color: #0f172a;
+            border-top-left-radius: 0.75rem;
+            border-top-right-radius: 0.75rem;
+        }
+        .ql-container.ql-snow {
+            border-color: #334155 !important;
+            background-color: #1e293b;
+            color: #f8fafc;
+            border-bottom-left-radius: 0.75rem;
+            border-bottom-right-radius: 0.75rem;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.875rem;
+        }
+        .ql-editor { min-height: 220px; line-height: 1.7; }
+        .ql-editor.ql-blank::before { color: #64748b !important; font-style: normal !important; }
+        .ql-snow .ql-stroke { stroke: #cbd5e1 !important; }
+        .ql-snow .ql-fill { fill: #cbd5e1 !important; }
+        .ql-snow .ql-picker { color: #cbd5e1 !important; }
+        .ql-snow .ql-picker-options { background-color: #0f172a !important; border-color: #334155 !important; }
+        .ql-snow button:hover .ql-stroke, .ql-snow button.ql-active .ql-stroke { stroke: #10b981 !important; }
+        .ql-snow button:hover .ql-fill, .ql-snow button.ql-active .ql-fill { fill: #10b981 !important; }
+        .ql-snow .ql-picker-label:hover, .ql-snow .ql-picker-item:hover { color: #10b981 !important; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
@@ -88,10 +115,20 @@
         <div id="dashboardView" class="hidden space-y-6">
 
             <!-- Admin Section Tabs -->
-            <div class="flex items-center space-x-2 border-b border-slate-800 pb-3">
+            <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
                 <button id="tabArticlesBtn" onclick="switchAdminTab('articles')" class="px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-emerald-600 text-white shadow-sm flex items-center space-x-2 transition">
                     <i data-lucide="newspaper" class="w-4 h-4"></i>
                     <span>จัดการบทความ</span>
+                </button>
+                <button id="tabVideosBtn" onclick="switchAdminTab('videos')" class="px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2 transition border border-slate-800">
+                    <i data-lucide="play-circle" class="w-4 h-4 text-sky-400"></i>
+                    <span>จัดการวิดีโอ</span>
+                    <span id="videoBadgeCount" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                </button>
+                <button id="tabDownloadsBtn" onclick="switchAdminTab('downloads')" class="px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2 transition border border-slate-800">
+                    <i data-lucide="file-down" class="w-4 h-4 text-violet-400"></i>
+                    <span>จัดการเอกสาร</span>
+                    <span id="downloadBadgeCount" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
                 </button>
                 <button id="tabQuizBtn" onclick="switchAdminTab('quiz')" class="px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2 transition border border-slate-800">
                     <i data-lucide="help-circle" class="w-4 h-4 text-gold-400"></i>
@@ -114,14 +151,20 @@
                         </div>
                     </div>
 
-                    <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center space-x-4">
-                        <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
-                            <i data-lucide="eye" class="w-6 h-6"></i>
+                    <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                                <i data-lucide="eye" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="text-2xl font-bold text-white" id="statTotalViews">0</span>
+                                <p class="text-xs text-slate-400">ยอดเข้าชมบทความรวม</p>
+                            </div>
                         </div>
-                        <div>
-                            <span class="text-2xl font-bold text-white" id="statTotalViews">0</span>
-                            <p class="text-xs text-slate-400">ยอดเข้าชมบทความรวม</p>
-                        </div>
+                        <button onclick="resetAllViews()" title="รีเซ็ตยอดเข้าชมทั้งหมดเป็น 0" class="px-3 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-medium rounded-xl text-xs flex items-center space-x-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>รีเซ็ตยอด</span>
+                        </button>
                     </div>
 
                     <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
@@ -174,7 +217,65 @@
                 </div>
             </div>
 
-            <!-- TAB 2: QUIZ MANAGEMENT -->
+            <!-- TAB 2: VIDEOS MANAGEMENT -->
+            <div id="tabVideosContent" class="hidden space-y-6">
+                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-white text-base">คลังวิดีโอเรียนรู้ (Videos)</h3>
+                        <p class="text-xs text-slate-400">เพิ่ม/แก้ไขลิงก์วิดีโอ YouTube หรือวิดีโอที่ต้องการแสดงในหน้าวิดีโอ</p>
+                    </div>
+                    <button onclick="openVideoModal()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-medium rounded-xl text-xs flex items-center space-x-1.5 transition shadow-lg shadow-sky-900/30">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>เพิ่มวิดีโอใหม่</span>
+                    </button>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="bg-slate-900 text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="p-4">ชื่อวิดีโอ</th>
+                                    <th class="p-4">หมวดหมู่</th>
+                                    <th class="p-4 text-center">ความยาว</th>
+                                    <th class="p-4 text-right">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminVideosTable" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: DOWNLOADS MANAGEMENT -->
+            <div id="tabDownloadsContent" class="hidden space-y-6">
+                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-white text-base">คลังเอกสารดาวน์โหลด (Downloads)</h3>
+                        <p class="text-xs text-slate-400">เพิ่ม/แก้ไขลิงก์ไฟล์ PDF, E-Book, Google Drive สำหรับดาวน์โหลด</p>
+                    </div>
+                    <button onclick="openDownloadModal()" class="px-4 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-medium rounded-xl text-xs flex items-center space-x-1.5 transition shadow-lg shadow-violet-900/30">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>เพิ่มเอกสารใหม่</span>
+                    </button>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="bg-slate-900 text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="p-4">ชื่อเอกสาร</th>
+                                    <th class="p-4">หมวดหมู่</th>
+                                    <th class="p-4 text-center">รูปแบบ / ขนาด</th>
+                                    <th class="p-4 text-right">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminDownloadsTable" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: QUIZ MANAGEMENT -->
             <div id="tabQuizContent" class="hidden space-y-6">
                 <!-- Quiz Summary & Action Header -->
                 <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -276,9 +377,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">เนื้อหาบทความฉบับเต็ม (รองรับ HTML และ &lt;p&gt;, &lt;h3&gt;) *</label>
-                    <textarea id="articleContent" rows="8" required placeholder="เขียนเนื้อหาที่นี่..." 
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">เนื้อหาบทความฉบับเต็ม (จัดรูปแบบข้อความได้โดยตรง) *</label>
+                    <div id="articleEditor"></div>
                 </div>
 
                 <div class="pt-4 border-t border-slate-800 flex items-center justify-end space-x-3">
@@ -372,21 +472,104 @@
         </div>
     </div>
 
+    <!-- Video Modal -->
+    <div id="videoModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="videoModalTitle" class="text-lg font-bold text-white">เพิ่มวิดีโอใหม่</h3>
+                <button onclick="closeVideoModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveVideo(event)" class="space-y-4">
+                <input type="hidden" id="editingVideoId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">ชื่อวิดีโอ *</label>
+                    <input type="text" id="videoTitle" required placeholder="เช่น กลยุทธ์การบริหารองค์กรยุคดิจิทัล" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">หมวดหมู่ *</label>
+                        <select id="videoCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="การบริหารจัดการ">การบริหารจัดการ</option>
+                            <option value="เทคโนโลยี">เทคโนโลยี</option>
+                            <option value="การพัฒนาตนเอง">การพัฒนาตนเอง</option>
+                            <option value="ชุมชนและสิ่งแวดล้อม">ชุมชนและสิ่งแวดล้อม</option>
+                            <option value="เศรษฐกิจและสังคม">เศรษฐกิจและสังคม</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">ความยาววิดีโอ</label>
+                        <input type="text" id="videoDuration" placeholder="เช่น 15:30" value="10:00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">ลิงก์วิดีโอ YouTube (วางลิงก์ปกติหรือ Embed ได้เลย) *</label>
+                    <input type="url" id="videoUrlInput" required placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">ลิงก์ภาพหน้าปก (ถ้ามี)</label>
+                    <input type="url" id="videoImage" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">คำอธิบายสั้น</label>
+                    <textarea id="videoDesc" rows="2" placeholder="รายละเอียดโดยย่อ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                </div>
+                <div class="pt-3 border-t border-slate-800 flex justify-end space-x-3">
+                    <button type="button" onclick="closeVideoModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm hover:bg-slate-700">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium">บันทึกวิดีโอ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Download Modal -->
+    <div id="downloadModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="downloadModalTitle" class="text-lg font-bold text-white">เพิ่มเอกสารใหม่</h3>
+                <button onclick="closeDownloadModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveDownload(event)" class="space-y-4">
+                <input type="hidden" id="editingDownloadId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">ชื่อเอกสาร *</label>
+                    <input type="text" id="downloadTitle" required placeholder="เช่น คู่มือการพัฒนาทักษะดิจิทัล 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">หมวดหมู่ *</label>
+                        <select id="downloadCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                            <option value="คู่มือวิชาการ">คู่มือวิชาการ</option>
+                            <option value="รายงานวิจัย">รายงานวิจัย</option>
+                            <option value="หนังสืออิเล็กทรอนิกส์">หนังสืออิเล็กทรอนิกส์</option>
+                            <option value="แบบฟอร์ม & เทมเพลต">แบบฟอร์ม & เทมเพลต</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">ประเภทไฟล์</label>
+                        <input type="text" id="downloadFormat" value="PDF" placeholder="PDF / DOCX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">ขนาดไฟล์</label>
+                        <input type="text" id="downloadSize" value="2.5 MB" placeholder="เช่น 4.5 MB" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">ลิงก์ดาวน์โหลดไฟล์ (เช่น Google Drive หรือลิงก์ตรง) *</label>
+                    <input type="url" id="downloadFileUrl" required placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+                <div class="pt-3 border-t border-slate-800 flex justify-end space-x-3">
+                    <button type="button" onclick="closeDownloadModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm hover:bg-slate-700">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium">บันทึกเอกสาร</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="assets/firebase-init.js"></script>
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyDjeYsWA0djxLROjNQgITFMFBSbzTqW-zQ",
-            authDomain: "phathanbo-93540.firebaseapp.com",
-            projectId: "phathanbo-93540",
-            storageBucket: "phathanbo-93540.firebasestorage.app",
-            messagingSenderId: "877506658684",
-            appId: "1:877506658684:web:60641c0703385d38ee64f9",
-            measurementId: "G-H4NPZJCP4H"
-        };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
 
         // SHA-256 hash ของรหัสผ่านผู้ดูแลระบบ
         const ADMIN_HASH = 'ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270';
@@ -446,22 +629,43 @@
 
         // Tab Switching
         function switchAdminTab(tab) {
-            const articlesTabBtn = document.getElementById('tabArticlesBtn');
-            const quizTabBtn = document.getElementById('tabQuizBtn');
-            const articlesContent = document.getElementById('tabArticlesContent');
-            const quizContent = document.getElementById('tabQuizContent');
+            const tabs = {
+                articles: { btn: document.getElementById('tabArticlesBtn'), content: document.getElementById('tabArticlesContent'), activeCls: 'flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-emerald-600 text-white shadow-lg shadow-emerald-900/40' },
+                videos: { btn: document.getElementById('tabVideosBtn'), content: document.getElementById('tabVideosContent'), activeCls: 'flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-sky-600 text-white shadow-lg shadow-sky-900/40' },
+                downloads: { btn: document.getElementById('tabDownloadsBtn'), content: document.getElementById('tabDownloadsContent'), activeCls: 'flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-violet-600 text-white shadow-lg shadow-violet-900/40' },
+                quiz: { btn: document.getElementById('tabQuizBtn'), content: document.getElementById('tabQuizContent'), activeCls: 'flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-gold-500 text-slate-950 font-bold shadow-lg shadow-gold-500/20' }
+            };
+            const inactiveCls = 'flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800';
 
-            if (tab === 'articles') {
-                articlesTabBtn.className = "flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-emerald-600 text-white shadow-lg shadow-emerald-900/40";
-                quizTabBtn.className = "flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800";
-                articlesContent.classList.remove('hidden');
-                quizContent.classList.add('hidden');
-            } else if (tab === 'quiz') {
-                quizTabBtn.className = "flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-gold-500 text-slate-950 font-bold shadow-lg shadow-gold-500/20";
-                articlesTabBtn.className = "flex items-center space-x-2 px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800";
-                articlesContent.classList.add('hidden');
-                quizContent.classList.remove('hidden');
-                lucide.createIcons();
+            Object.keys(tabs).forEach(key => {
+                if (key === tab) {
+                    tabs[key].btn.className = tabs[key].activeCls;
+                    tabs[key].content.classList.remove('hidden');
+                } else {
+                    tabs[key].btn.className = inactiveCls;
+                    tabs[key].content.classList.add('hidden');
+                }
+            });
+            lucide.createIcons();
+        }
+
+        async function resetAllViews() {
+            if (!confirm('คุณแน่ใจหรือไม่ที่จะรีเซ็ตยอดเข้าชมบทความทั้งหมดเป็น 0? การดำเนินการนี้ไม่สามารถย้อนกลับได้')) return;
+            try {
+                const snapshot = await db.collection("articles").get();
+                if (snapshot.empty) {
+                    showToast('ไม่พบบทความในระบบ');
+                    return;
+                }
+                const batch = db.batch();
+                snapshot.forEach(doc => {
+                    batch.update(doc.ref, { views: 0 });
+                });
+                await batch.commit();
+                showToast('รีเซ็ตยอดเข้าชมบทความทั้งหมดเป็น 0 เรียบร้อยแล้ว');
+            } catch (err) {
+                console.error("Reset views error:", err);
+                alert("เกิดข้อผิดพลาดในการรีเซ็ตยอดเข้าชม: " + err.message);
             }
         }
 
@@ -471,6 +675,7 @@
             const hashedInput = await sha256(pin);
             if (hashedInput === ADMIN_HASH) {
                 sessionStorage.setItem('phathanbo_admin_auth', 'true');
+                localStorage.setItem('phathanbo_admin_auth', 'true');
                 showDashboard();
                 showToast('เข้าสู่ระบบผู้ดูแลสำเร็จ');
             } else {
@@ -480,6 +685,7 @@
 
         function handleLogout() {
             sessionStorage.removeItem('phathanbo_admin_auth');
+            localStorage.removeItem('phathanbo_admin_auth');
             document.getElementById('dashboardView').classList.add('hidden');
             document.getElementById('logoutBtn').classList.add('hidden');
             document.getElementById('loginCard').classList.remove('hidden');
@@ -491,7 +697,176 @@
             document.getElementById('dashboardView').classList.remove('hidden');
             document.getElementById('logoutBtn').classList.remove('hidden');
             loadArticlesRealtime();
+            loadVideosRealtime();
+            loadDownloadsRealtime();
             loadQuizzesRealtime();
+        }
+
+        // --- VIDEOS CRUD ---
+        let videosList = [];
+        function loadVideosRealtime() {
+            db.collection("videos").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+                videosList = [];
+                snapshot.forEach(doc => videosList.push({ id: doc.id, ...doc.data() }));
+                document.getElementById('videoBadgeCount').innerText = videosList.length;
+                const tbody = document.getElementById('adminVideosTable');
+                if (videosList.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-slate-500">ยังไม่มีวิดีโอในฐานข้อมูล</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = videosList.map(v => `
+                    <tr class="hover:bg-slate-900/50 transition">
+                        <td class="p-4 font-medium text-white">${v.title}</td>
+                        <td class="p-4 text-slate-400">${v.category || '-'}</td>
+                        <td class="p-4 text-center text-slate-300">${v.duration || '-'}</td>
+                        <td class="p-4 text-right space-x-2">
+                            <button onclick="openVideoModal('${v.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-400">แก้ไข</button>
+                            <button onclick="deleteVideo('${v.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-xs text-rose-400">ลบ</button>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+        }
+
+        function normalizeYouTubeUrl(url) {
+            const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (ytMatch) return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}`;
+            return url;
+        }
+
+        function openVideoModal(id = null) {
+            const modal = document.getElementById('videoModal');
+            document.getElementById('editingVideoId').value = id || '';
+            if (id) {
+                const v = videosList.find(x => x.id === id);
+                if (v) {
+                    document.getElementById('videoModalTitle').innerText = 'แก้ไขวิดีโอ';
+                    document.getElementById('videoTitle').value = v.title || '';
+                    document.getElementById('videoCategory').value = v.category || 'การบริหารจัดการ';
+                    document.getElementById('videoDuration').value = v.duration || '10:00';
+                    document.getElementById('videoUrlInput').value = v.videoUrl || '';
+                    document.getElementById('videoImage').value = v.image || '';
+                    document.getElementById('videoDesc').value = v.desc || '';
+                }
+            } else {
+                document.getElementById('videoModalTitle').innerText = 'เพิ่มวิดีโอใหม่';
+                document.getElementById('videoTitle').value = '';
+                document.getElementById('videoDuration').value = '10:00';
+                document.getElementById('videoUrlInput').value = '';
+                document.getElementById('videoImage').value = '';
+                document.getElementById('videoDesc').value = '';
+            }
+            modal.classList.remove('hidden');
+        }
+        function closeVideoModal() { document.getElementById('videoModal').classList.add('hidden'); }
+
+        async function saveVideo(e) {
+            e.preventDefault();
+            const id = document.getElementById('editingVideoId').value;
+            const payload = {
+                title: document.getElementById('videoTitle').value.trim(),
+                category: document.getElementById('videoCategory').value,
+                duration: document.getElementById('videoDuration').value.trim() || '10:00',
+                videoUrl: normalizeYouTubeUrl(document.getElementById('videoUrlInput').value.trim()),
+                image: document.getElementById('videoImage').value.trim() || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+                desc: document.getElementById('videoDesc').value.trim()
+            };
+            try {
+                if (id) {
+                    await db.collection("videos").doc(id).update(payload);
+                    showToast('อัปเดตวิดีโอสำเร็จ');
+                } else {
+                    payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection("videos").add(payload);
+                    showToast('เพิ่มวิดีโอใหม่สำเร็จ');
+                }
+                closeVideoModal();
+            } catch (err) { alert('เกิดข้อผิดพลาด: ' + err.message); }
+        }
+
+        async function deleteVideo(id) {
+            if (!confirm('ต้องการลบวิดีโอนี้ใช่หรือไม่?')) return;
+            await db.collection("videos").doc(id).delete();
+            showToast('ลบวิดีโอเรียบร้อยแล้ว');
+        }
+
+        // --- DOWNLOADS CRUD ---
+        let downloadsList = [];
+        function loadDownloadsRealtime() {
+            db.collection("downloads").onSnapshot(snapshot => {
+                downloadsList = [];
+                snapshot.forEach(doc => downloadsList.push({ id: doc.id, ...doc.data() }));
+                document.getElementById('downloadBadgeCount').innerText = downloadsList.length;
+                const tbody = document.getElementById('adminDownloadsTable');
+                if (downloadsList.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-slate-500">ยังไม่มีเอกสารในฐานข้อมูล</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = downloadsList.map(d => `
+                    <tr class="hover:bg-slate-900/50 transition">
+                        <td class="p-4 font-medium text-white">${d.title}</td>
+                        <td class="p-4 text-slate-400">${d.category || '-'}</td>
+                        <td class="p-4 text-center text-slate-300">${d.format || 'PDF'} • ${d.size || '-'}</td>
+                        <td class="p-4 text-right space-x-2">
+                            <button onclick="openDownloadModal('${d.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-violet-400">แก้ไข</button>
+                            <button onclick="deleteDownload('${d.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-xs text-rose-400">ลบ</button>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+        }
+
+        function openDownloadModal(id = null) {
+            const modal = document.getElementById('downloadModal');
+            document.getElementById('editingDownloadId').value = id || '';
+            if (id) {
+                const d = downloadsList.find(x => x.id === id);
+                if (d) {
+                    document.getElementById('downloadModalTitle').innerText = 'แก้ไขเอกสาร';
+                    document.getElementById('downloadTitle').value = d.title || '';
+                    document.getElementById('downloadCategory').value = d.category || 'คู่มือวิชาการ';
+                    document.getElementById('downloadFormat').value = d.format || 'PDF';
+                    document.getElementById('downloadSize').value = d.size || '2.5 MB';
+                    document.getElementById('downloadFileUrl').value = d.fileUrl || '';
+                }
+            } else {
+                document.getElementById('downloadModalTitle').innerText = 'เพิ่มเอกสารใหม่';
+                document.getElementById('downloadTitle').value = '';
+                document.getElementById('downloadFormat').value = 'PDF';
+                document.getElementById('downloadSize').value = '2.5 MB';
+                document.getElementById('downloadFileUrl').value = '';
+            }
+            modal.classList.remove('hidden');
+        }
+        function closeDownloadModal() { document.getElementById('downloadModal').classList.add('hidden'); }
+
+        async function saveDownload(e) {
+            e.preventDefault();
+            const id = document.getElementById('editingDownloadId').value;
+            const payload = {
+                title: document.getElementById('downloadTitle').value.trim(),
+                category: document.getElementById('downloadCategory').value,
+                format: document.getElementById('downloadFormat').value.trim() || 'PDF',
+                size: document.getElementById('downloadSize').value.trim() || '-',
+                fileUrl: document.getElementById('downloadFileUrl').value.trim()
+            };
+            try {
+                if (id) {
+                    await db.collection("downloads").doc(id).update(payload);
+                    showToast('อัปเดตเอกสารสำเร็จ');
+                } else {
+                    payload.downloads = 0;
+                    await db.collection("downloads").add(payload);
+                    showToast('เพิ่มเอกสารใหม่สำเร็จ');
+                }
+                closeDownloadModal();
+            } catch (err) { alert('เกิดข้อผิดพลาด: ' + err.message); }
+        }
+
+        async function deleteDownload(id) {
+            if (!confirm('ต้องการลบเอกสารนี้ใช่หรือไม่?')) return;
+            await db.collection("downloads").doc(id).delete();
+            showToast('ลบเอกสารเรียบร้อยแล้ว');
         }
 
         function loadArticlesRealtime() {
@@ -561,10 +936,31 @@
             lucide.createIcons();
         }
 
+        let quillEditor = null;
+        function getQuillEditor() {
+            if (!quillEditor) {
+                quillEditor = new Quill('#articleEditor', {
+                    theme: 'snow',
+                    placeholder: 'พิมพ์หรือวางเนื้อหาบทความที่นี่ แล้วใช้แถบเครื่องมือด้านบนจัดรูปแบบได้เลย...',
+                    modules: {
+                        toolbar: [
+                            [{ 'header': [2, 3, false] }],
+                            ['bold', 'italic', 'underline', 'strike'],
+                            [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                            ['blockquote', 'link'],
+                            ['clean']
+                        ]
+                    }
+                });
+            }
+            return quillEditor;
+        }
+
         function openEditorModal(id = null) {
             const modal = document.getElementById('editorModal');
             const titleElem = document.getElementById('modalTitle');
             const editingId = document.getElementById('editingId');
+            const editor = getQuillEditor();
 
             if (id) {
                 const item = articlesList.find(a => String(a.id) === String(id));
@@ -576,7 +972,7 @@
                     document.getElementById('articleReadTime').value = item.readTime || 'อ่าน 5 นาที';
                     document.getElementById('articleImage').value = item.image || '';
                     document.getElementById('articleSummary').value = item.summary || '';
-                    document.getElementById('articleContent').value = item.content || '';
+                    editor.root.innerHTML = item.content || '';
                 }
             } else {
                 titleElem.innerText = 'เพิ่มบทความใหม่';
@@ -586,7 +982,7 @@
                 document.getElementById('articleReadTime').value = 'อ่าน 5 นาที';
                 document.getElementById('articleImage').value = '';
                 document.getElementById('articleSummary').value = '';
-                document.getElementById('articleContent').value = '';
+                editor.setContents([]);
             }
 
             modal.classList.remove('hidden');
@@ -604,7 +1000,12 @@
             const readTime = document.getElementById('articleReadTime').value.trim();
             let image = document.getElementById('articleImage').value.trim();
             const summary = document.getElementById('articleSummary').value.trim();
-            const content = document.getElementById('articleContent').value.trim();
+            const editor = getQuillEditor();
+            if (editor.getText().trim().length === 0) {
+                alert('กรุณากรอกเนื้อหาบทความฉบับเต็ม');
+                return;
+            }
+            const content = editor.root.innerHTML;
 
             if (!image) {
                 image = 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80';

@@ -26,6 +26,42 @@
     <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    <style>
+        .ql-toolbar.ql-snow {
+            border-radius: 0.75rem 0.75rem 0 0;
+            border-color: #cbd5e1;
+            background: #f8fafc;
+            position: sticky;
+            top: 72px;
+            z-index: 30;
+        }
+        .dark .ql-toolbar.ql-snow {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        .dark .ql-toolbar.ql-snow .ql-stroke { stroke: #cbd5e1; }
+        .dark .ql-toolbar.ql-snow .ql-fill { fill: #cbd5e1; }
+        .dark .ql-toolbar.ql-snow .ql-picker { color: #cbd5e1; }
+        .dark .ql-toolbar.ql-snow .ql-picker-options { background: #0f172a; border-color: #334155; }
+        .ql-container.ql-snow {
+            border-radius: 0 0 0.75rem 0.75rem;
+            border-color: #cbd5e1;
+            font-family: 'Prompt', sans-serif;
+            font-size: inherit;
+        }
+        .dark .ql-container.ql-snow { border-color: #334155; }
+        .ql-editor { min-height: 280px; line-height: 1.75; }
+        /* Restore list & typography styles for saved article content (overriding Tailwind Preflight) */
+        .article-content ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.75rem 0; }
+        .article-content ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.75rem 0; }
+        .article-content li { margin: 0.35rem 0; }
+        .article-content h2 { font-size: 1.35rem; font-weight: 700; margin: 1.25rem 0 0.5rem; }
+        .article-content h3 { font-size: 1.15rem; font-weight: 700; margin: 1rem 0 0.5rem; color: #10b981; }
+        .article-content blockquote { border-left: 4px solid #10b981; padding-left: 1rem; font-style: italic; margin: 1rem 0; opacity: 0.9; }
+        .article-content p { margin-bottom: 0.75rem; }
+    </style>
     <script src="assets/shared.js"></script>
     <style>
         body { font-family: 'Prompt', sans-serif; }
@@ -125,10 +161,21 @@
                 <!-- Cover Image -->
                 <div class="relative w-full h-72 sm:h-96 bg-slate-800">
                     <img id="articleImage" src="" alt="Cover" class="w-full h-full object-cover">
+                    <button id="btnChangeCover" type="button" onclick="changeCoverImage()" class="hidden absolute bottom-3 right-3 z-20 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white text-xs font-medium border border-slate-700 shadow-lg flex items-center space-x-1.5 transition cursor-pointer">
+                        <i data-lucide="image" class="w-4 h-4 text-emerald-400"></i>
+                        <span>เปลี่ยนรูปภาพหน้าปก</span>
+                    </button>
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                     <span id="articleCategory" class="absolute bottom-6 left-6 px-3.5 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-full shadow-md">
                         หมวดหมู่
                     </span>
+                    <select id="articleCategorySelect" class="hidden absolute top-4 left-4 z-20 px-3 py-1.5 rounded-full bg-slate-900/95 text-white text-xs font-medium border border-emerald-500 shadow-lg focus:outline-none">
+                        <option value="การบริหารจัดการ">การบริหารจัดการ</option>
+                        <option value="เทคโนโลยี">เทคโนโลยี</option>
+                        <option value="การพัฒนาตนเอง">การพัฒนาตนเอง</option>
+                        <option value="ชุมชนและสิ่งแวดล้อม">ชุมชนและสิ่งแวดล้อม</option>
+                        <option value="เศรษฐกิจและสังคม">เศรษฐกิจและสังคม</option>
+                    </select>
                 </div>
 
                 <div class="p-6 sm:p-10 space-y-8">
@@ -204,6 +251,46 @@
         </div>
     </div>
 
+    <!-- Modern Cover Image Modal -->
+    <div id="coverImageModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-white">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="image" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="font-bold text-base">เปลี่ยนรูปภาพหน้าปก</h3>
+                </div>
+                <button type="button" onclick="closeCoverModal()" class="text-slate-400 hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video flex items-center justify-center">
+                <img id="coverPreviewImg" src="" alt="Preview" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">ลิงก์รูปภาพ (URL)</label>
+                <input type="url" id="coverUrlInput" oninput="previewCoverInput(this.value)" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <p class="text-[11px] text-slate-400 mt-1.5">รองรับลิงก์รูปภาพโดยตรง หรือ Google Drive (`thumbnail?id=...&sz=w1000`)</p>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeCoverModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">ยกเลิก</button>
+                <button type="button" onclick="applyCoverImage()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium shadow-lg shadow-emerald-900/30 transition">ใช้รูปภาพนี้</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Inline Edit Floating Bar (Visible only when logged in as admin) -->
+    <div id="adminInlineBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white px-4 py-2.5 rounded-2xl shadow-2xl flex flex-wrap items-center gap-2 max-w-[95vw]">
+        <button id="btnStartInlineEdit" onclick="toggleInlineEdit(true)" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-medium flex items-center space-x-1.5 transition">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+            <span>แก้ไขบนหน้านี้</span>
+        </button>
+        <div id="inlineToolbar" class="hidden flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-300">กำลังแก้ไขบนหน้าจริง (กด Tab เพื่อย่อหน้าได้)</span>
+            <button type="button" onclick="saveInlineEdit()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-medium transition">บันทึก</button>
+            <button type="button" onclick="toggleInlineEdit(false)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">ยกเลิก</button>
+        </div>
+    </div>
+
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -220,12 +307,30 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // Get Article ID from URL Query (?id=...)
+        // Get Article ID from URL Query (?id=... or ?new=1)
         const urlParams = new URLSearchParams(window.location.search);
         const articleId = urlParams.get('id');
+        const isNewArticle = urlParams.get('new') === '1';
 
         document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
+            if (isNewArticle) {
+                const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+                const now = new Date();
+                const dateStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+                renderArticle({
+                    title: 'พิมพ์หัวข้อบทความใหม่ที่นี่...',
+                    category: 'การบริหารจัดการ',
+                    date: dateStr,
+                    readTime: 'อ่าน 5 นาที',
+                    views: -1,
+                    image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80',
+                    summary: 'พิมพ์คำสรุปสั้นของบทความที่นี่...',
+                    content: '<p>เริ่มเขียนเนื้อหาบทความที่นี่...</p>'
+                });
+                toggleInlineEdit(true);
+                return;
+            }
             if (!articleId) {
                 showNotFound();
                 return;
@@ -292,6 +397,10 @@
             }
 
             document.getElementById('articleContent').innerHTML = data.content;
+            window.currentArticleData = data;
+            if (sessionStorage.getItem('phathanbo_admin_auth') === 'true' || localStorage.getItem('phathanbo_admin_auth') === 'true') {
+                document.getElementById('adminInlineBar').classList.remove('hidden');
+            }
             lucide.createIcons();
         }
 
@@ -303,7 +412,161 @@
 
         function copyArticleLink() {
             navigator.clipboard.writeText(window.location.href);
-            showToast('คัดลอกลิงก์บทความเรียบร้อยแล้ว!');
+            showToast('คัดลอกลิงก์บทความสำเร็จ');
+        }
+
+        let inlineQuill = null;
+
+        function normalizeDriveImageUrl(url) {
+            const match = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+            }
+            return url;
+        }
+        function previewCoverInput(val) {
+            const normalized = normalizeDriveImageUrl(val.trim());
+            if (normalized) {
+                document.getElementById('coverPreviewImg').src = normalized;
+            }
+        }
+        function changeCoverImage() {
+            const currentSrc = document.getElementById('articleImage').src;
+            document.getElementById('coverUrlInput').value = currentSrc;
+            document.getElementById('coverPreviewImg').src = currentSrc;
+            document.getElementById('coverImageModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeCoverModal() {
+            document.getElementById('coverImageModal').classList.add('hidden');
+        }
+        function applyCoverImage() {
+            const rawUrl = document.getElementById('coverUrlInput').value.trim();
+            if (rawUrl) {
+                document.getElementById('articleImage').src = normalizeDriveImageUrl(rawUrl);
+            }
+            closeCoverModal();
+        }
+
+        function toggleInlineEdit(enable) {
+            const titleEl = document.getElementById('articleTitle');
+            const summaryEl = document.getElementById('articleSummary');
+            const categoryEl = document.getElementById('articleCategory');
+            const categorySelect = document.getElementById('articleCategorySelect');
+            const readTimeEl = document.getElementById('articleReadTime');
+            const contentEl = document.getElementById('articleContent');
+            const btnStart = document.getElementById('btnStartInlineEdit');
+            const btnCover = document.getElementById('btnChangeCover');
+            const toolbar = document.getElementById('inlineToolbar');
+
+            const editableCls = ['outline-none', 'ring-2', 'ring-emerald-500/60', 'rounded-xl', 'p-2', 'bg-emerald-500/5'];
+
+            if (enable) {
+                [titleEl, summaryEl, readTimeEl].forEach(el => {
+                    el.contentEditable = 'true';
+                    el.classList.add(...editableCls);
+                });
+                categoryEl.classList.add('hidden');
+                categorySelect.classList.remove('hidden');
+                categorySelect.value = categoryEl.innerText.trim() || 'การบริหารจัดการ';
+                btnCover.classList.remove('hidden');
+
+                if (!inlineQuill) {
+                    inlineQuill = new Quill('#articleContent', {
+                        theme: 'snow',
+                        modules: {
+                            toolbar: [
+                                [{ 'header': [2, 3, false] }],
+                                ['bold', 'italic', 'underline', 'strike'],
+                                [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                                [{ 'indent': '-1' }, { 'indent': '+1' }],
+                                ['blockquote', 'link'],
+                                ['clean']
+                            ]
+                        }
+                    });
+                }
+
+                btnStart.classList.add('hidden');
+                toolbar.classList.remove('hidden');
+            } else {
+                [titleEl, summaryEl, readTimeEl].forEach(el => {
+                    el.contentEditable = 'false';
+                    el.classList.remove(...editableCls);
+                });
+                categoryEl.classList.remove('hidden');
+                categorySelect.classList.add('hidden');
+                btnCover.classList.add('hidden');
+
+                if (inlineQuill) {
+                    const parent = contentEl.parentNode;
+                    const prevToolbar = contentEl.previousElementSibling;
+                    if (prevToolbar && prevToolbar.classList.contains('ql-toolbar')) {
+                        prevToolbar.remove();
+                    }
+                    contentEl.className = 'article-content text-slate-700 dark:text-slate-300 text-base sm:text-lg leading-relaxed';
+                    inlineQuill = null;
+                }
+
+                if (window.currentArticleData) {
+                    titleEl.innerText = window.currentArticleData.title;
+                    summaryEl.innerText = window.currentArticleData.summary || '';
+                    contentEl.innerHTML = window.currentArticleData.content;
+                }
+                btnStart.classList.remove('hidden');
+                toolbar.classList.add('hidden');
+            }
+        }
+
+        async function saveInlineEdit() {
+            const newTitle = document.getElementById('articleTitle').innerText.trim();
+            const newSummary = document.getElementById('articleSummary').innerText.trim();
+            const newCategory = document.getElementById('articleCategorySelect').value || 'ทั่วไป';
+            document.getElementById('articleCategory').innerText = newCategory;
+            const newReadTime = document.getElementById('articleReadTime').innerText.trim() || 'อ่าน 5 นาที';
+            const newImage = document.getElementById('articleImage').src;
+            const newContent = inlineQuill ? inlineQuill.root.innerHTML.trim() : document.getElementById('articleContent').innerHTML.trim();
+
+            if (!newTitle || !newContent) {
+                alert('หัวข้อและเนื้อหาบทความต้องไม่ว่างเปล่า');
+                return;
+            }
+
+            try {
+                if (isNewArticle) {
+                    const docRef = await db.collection("articles").add({
+                        title: newTitle,
+                        summary: newSummary,
+                        category: newCategory,
+                        readTime: newReadTime,
+                        image: newImage,
+                        content: newContent,
+                        date: document.getElementById('articleDate').innerText.trim(),
+                        views: 0,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    showToast('เผยแพร่บทความใหม่เรียบร้อยแล้ว!');
+                    setTimeout(() => { window.location.href = `article.html?id=${docRef.id}`; }, 800);
+                    return;
+                }
+
+                if (!articleId) return;
+                await db.collection("articles").doc(String(articleId)).update({
+                    title: newTitle,
+                    summary: newSummary,
+                    category: newCategory,
+                    readTime: newReadTime,
+                    image: newImage,
+                    content: newContent
+                });
+                window.currentArticleData = { ...window.currentArticleData, title: newTitle, summary: newSummary, category: newCategory, readTime: newReadTime, image: newImage, content: newContent };
+                document.getElementById('breadcrumbTitle').innerText = newTitle;
+                toggleInlineEdit(false);
+                showToast('บันทึกการแก้ไขบทความเรียบร้อยแล้ว!');
+            } catch (err) {
+                console.error('Inline save error:', err);
+                alert('เกิดข้อผิดพลาดในการบันทึก: ' + err.message);
+            }
         }
 
         function shareToFacebook() {

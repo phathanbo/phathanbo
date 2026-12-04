@@ -147,6 +147,14 @@
         </div>
 
         <!-- Articles Grid -->
+        <!-- Admin Add Article Card (Visible when logged in) -->
+        <div id="adminAddArticleBox" class="hidden mb-8">
+            <button onclick="window.location.href='article.html?new=1'" class="w-full py-5 px-6 rounded-2xl border-2 border-dashed border-emerald-500/50 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold text-sm flex items-center justify-center space-x-2 transition">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>+ เพิ่มบทความใหม่ลงในคลังบทความ</span>
+            </button>
+        </div>
+
         <div id="articlesGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <!-- Dynamic Cards -->
         </div>
@@ -189,7 +197,27 @@
             document.getElementById('searchInput').addEventListener('input', renderArticles);
         });
 
+        function showArticlesList() {
+            document.getElementById('loadingGrid').classList.add('hidden');
+            document.getElementById('articlesGrid').classList.remove('hidden');
+            document.getElementById('articleCountNum').innerText = allArticles.length;
+            renderArticles();
+        }
+
         function loadArticles() {
+            // 1. Render from localStorage cache immediately for instant load
+            try {
+                const saved = localStorage.getItem('phathanbo_articles');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        allArticles = parsed;
+                        showArticlesList();
+                    }
+                }
+            } catch (e) {}
+
+            // 2. Sync live updates from Firestore in the background
             db.collection("articles").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
                 allArticles = [];
                 snapshot.forEach(doc => {
@@ -198,21 +226,13 @@
                         ...doc.data()
                     });
                 });
-
-                document.getElementById('loadingGrid').classList.add('hidden');
-                document.getElementById('articlesGrid').classList.remove('hidden');
-                document.getElementById('articleCountNum').innerText = allArticles.length;
-                renderArticles();
+                try {
+                    localStorage.setItem('phathanbo_articles', JSON.stringify(allArticles));
+                } catch (e) {}
+                showArticlesList();
             }, (error) => {
-                console.warn("Firestore error, loading fallback:", error);
-                const saved = localStorage.getItem('phathanbo_articles');
-                if (saved) {
-                    allArticles = JSON.parse(saved);
-                }
-                document.getElementById('loadingGrid').classList.add('hidden');
-                document.getElementById('articlesGrid').classList.remove('hidden');
-                document.getElementById('articleCountNum').innerText = allArticles.length;
-                renderArticles();
+                console.warn("Firestore error, using fallback:", error);
+                showArticlesList();
             });
         }
 

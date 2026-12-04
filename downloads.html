@@ -102,6 +102,14 @@
 
     <!-- Main Content List -->
     <main class="flex-grow py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <!-- Admin Add Download Card (Visible when logged in) -->
+        <div id="adminAddDownloadBox" class="hidden mb-6">
+            <button onclick="openQuickModal('quickDownloadModal')" class="w-full py-5 px-6 rounded-2xl border-2 border-dashed border-violet-500/50 bg-violet-500/5 hover:bg-violet-500/10 text-violet-600 dark:text-violet-400 font-semibold text-sm flex items-center justify-center space-x-2 transition">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>+ เพิ่มเอกสารดาวน์โหลดใหม่</span>
+            </button>
+        </div>
+
         <div id="downloadsList" class="space-y-4">
             <!-- Populated by JS -->
         </div>
