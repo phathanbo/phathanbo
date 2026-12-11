@@ -1,0 +1,17 @@
+{
+  "name": "phathanbo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "tailwind.config.js",
+  "scripts": {
+    "build:css": "tailwindcss -i assets/input.css -o assets/styles.css --minify",
+    "check": "node --check assets/shared.js && node --check assets/index.js && node --check assets/admin.js && node --check assets/firebase-init.js && node --check assets/data.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}

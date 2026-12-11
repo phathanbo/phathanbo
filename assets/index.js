@@ -229,24 +229,24 @@ function renderArticles() {
         return `
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
                 <a href="article.html?id=${articleIdStr}" class="relative h-48 overflow-hidden block">
-                    <img src="${article.image || 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80'}" alt="${article.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img loading="lazy" src="${escapeHtml(normalizeDriveImageUrl(article.image || 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80'))}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <span class="absolute top-3 left-3 px-3 py-1 bg-slate-900/80 backdrop-blur-md text-emerald-400 text-xs rounded-full font-medium">
-                        ${article.category || 'ทั่วไป'}
+                        ${escapeHtml(article.category || 'ทั่วไป')}
                     </span>
                 </a>
                 <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between text-xs text-slate-400">
-                            <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${article.date || '-'}</span>
-                            <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${article.readTime || 'อ่าน 5 นาที'}</span>
+                            <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${escapeHtml(article.date || '-')}</span>
+                            <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${escapeHtml(article.readTime || 'อ่าน 5 นาที')}</span>
                         </div>
-                        <a href="article.html?id=${articleIdStr}">
+                        <a href="article.html?id=${encodeURIComponent(articleIdStr)}">
                             <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition line-clamp-2 mt-1">
-                                ${article.title}
+                                ${escapeHtml(article.title)}
                             </h3>
                         </a>
                         <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed line-clamp-3">
-                            ${article.summary || ''}
+                            ${escapeHtml(article.summary || '')}
                         </p>
                     </div>
 
@@ -299,8 +299,8 @@ function renderDownloads() {
                     <i data-lucide="file-text" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">${doc.category} • ${doc.format} (${doc.size})</span>
-                    <h4 class="text-base font-semibold text-slate-900 dark:text-white mt-0.5">${doc.title}</h4>
+                    <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">${escapeHtml(doc.category)} • ${escapeHtml(doc.format)} (${escapeHtml(doc.size)})</span>
+                    <h4 class="text-base font-semibold text-slate-900 dark:text-white mt-0.5">${escapeHtml(doc.title)}</h4>
                     <p class="text-xs text-slate-400 mt-1">ดาวน์โหลดแล้ว <span id="dl-count-${index}">${doc.downloads}</span> ครั้ง</p>
                 </div>
             </div>
@@ -316,30 +316,23 @@ function renderDownloads() {
     }
 }
 
-// Trigger Download Action (with real file creation)
+// Trigger Download Action
 function triggerDownload(index) {
     if (typeof downloadsData === 'undefined' || !downloadsData[index]) return;
     const item = downloadsData[index];
+    const fileUrl = item.fileUrl || item.url;
+
+    if (!fileUrl) {
+        showToast('ยังไม่มีไฟล์สำหรับดาวน์โหลดในขณะนี้');
+        return;
+    }
+
     item.downloads += 1;
     const countElem = document.getElementById(`dl-count-${index}`);
     if (countElem) countElem.innerText = item.downloads;
 
     showToast(`เริ่มการดาวน์โหลด: ${item.title}`);
-
-    try {
-        const sampleContent = `ศูนย์การเรียนรู้ประธานโบ้ - เอกสารเผยแพร่เพื่อการศึกษา\n\nหัวข้อ: ${item.title}\nจัดทำโดย: ศูนย์การเรียนรู้ประธานโบ้\nเว็บไซต์: PHATHANBO Knowledge Center\n\nขอบคุณที่ดาวน์โหลดเอกสารจากศูนย์การเรียนรู้ของเรา\nขอให้ท่านได้รับประโยชน์สูงสุดจากเนื้อหาฉบับนี้`;
-        const blob = new Blob([sampleContent], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${item.title}.txt`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    } catch (err) {
-        console.warn('Auto download fallback:', err);
-    }
+    window.open(fileUrl, '_blank', 'noopener,noreferrer');
 }
 
 // Video Modal Controls
@@ -432,9 +425,24 @@ function resetQuiz() {
     loadQuizQuestion();
 }
 
-// Subscription Form Toast Handling
-function handleSubscribe(e) {
+// Subscription Form Handling (Save to Firestore if available)
+async function handleSubscribe(e) {
     e.preventDefault();
+    const emailInput = e.target.querySelector('input[type="email"]');
+    const email = emailInput ? emailInput.value.trim() : '';
+    if (!email) return;
+
+    if (typeof db !== 'undefined' && db) {
+        try {
+            await db.collection('subscribers').add({
+                email,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        } catch (err) {
+            console.warn('Subscribe save warning:', err);
+        }
+    }
+
     showToast('ขอบคุณสำหรับการติดตามรับข่าวสาร!');
     e.target.reset();
 }

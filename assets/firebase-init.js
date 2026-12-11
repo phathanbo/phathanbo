@@ -13,12 +13,19 @@ const firebaseConfig = {
 };
 
 let db = null;
+let auth = null;
 try {
     if (typeof firebase !== 'undefined') {
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
         }
         db = firebase.firestore();
+        if (typeof firebase.auth === 'function') {
+            auth = firebase.auth();
+        }
+        if (typeof firebase.analytics === 'function') {
+            firebase.analytics();
+        }
     }
 } catch (e) {
     console.warn("Firebase initialization warning:", e);
